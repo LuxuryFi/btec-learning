@@ -379,3 +379,6 @@ appsettings.Development.json
 # Admin uploads (learning resources) are stored per server, not in Git.
 # Shared videos and documents go in DigitalAccessibilityResearch1/Media instead.
 DigitalAccessibilityResearch1/App_Data/
+
+# Claude Code local worktrees
+.claude/worktrees/
