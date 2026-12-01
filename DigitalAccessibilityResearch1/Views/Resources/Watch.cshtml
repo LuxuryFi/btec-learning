@@ -1,0 +1,308 @@
+@model DigitalAccessibilityResearch1.Models.WatchViewModel
+@using System.Text.Json
+@using DigitalAccessibilityResearch1.Services.Resources
+@using DigitalAccessibilityResearch1.Services
+@{
+    var resource = Model.Resource;
+    var video = resource.Video!;
+    var item = Model.Item;
+    ViewData["Title"] = resource.Title;
+    var duration = item.Duration;
+    var start = Model.RequestedStart ?? item.ResumeAt;
+    var hasOwnCaptions = video.Captions.Count > 0;
+    var letters = new[] { "A", "B", "C", "D", "E", "F" };
+    var config = new
+    {
+        resourceId = resource.Id,
+        title = resource.Title,
+        source = resource.IsYouTube ? "youtube" : "file",
+        youTubeId = video.YouTubeId,
+        start,
+        resumed = Model.RequestedStart == null && item.ResumeAt > 0,
+        bucketSeconds = VideoProgressRules.BucketSeconds,
+        completionPercent = Model.CompletionPercent,
+        hasOwnCaptions,
+        checkpoints = Model.Checkpoints.Select(c => new { at = c.Checkpoint.AtSeconds, index = c.Checkpoint.QuestionIndex, answered = c.Answer != null }),
+        // Our own caption cues, shown under YouTube players (HTML5 video uses <track> instead).
+        cues = resource.IsYouTube ? Model.Transcripts.ToDictionary(t => t.Language, t => t.Cues.Select(c => new object[] { c.Start, c.End, c.Text })) : null,
+        urls = new
+        {
+            progress = Url.Action("Progress"),
+            restart = Url.Action("Restart"),
+            moment = Url.Action("SaveMoment"),
+            deleteMoment = Url.Action("DeleteMoment"),
+            checkpoint = Url.Action("Checkpoint")
+        }
+    };
+}
+<div class="container py-5 watch-page">
+    <p>
+        @if (item.Lesson != null)
+        {
+            <a asp-controller="Learning" asp-action="Details" asp-route-id="@item.Lesson.Id" asp-fragment="lesson-materials">← Back to @item.Lesson.Title</a>
+        }
+        else
+        {
+            <a asp-action="Index">← Back to Learning resources</a>
+        }
+    </p>
+
+    <header class="mb-3">
+        <p class="text-primary fw-semibold mb-1">@(resource.IsRequired ? "Required video" : "Optional video")@(item.Lesson != null ? " · " + item.Lesson.Title : "")</p>
+        <h1>@resource.Title</h1>
+        <p class="text-secondary mb-0">
+            @if (duration > 0) { <span>Length @TimeText.Format(duration) · </span> }
+            @if (hasOwnCaptions) { <span>Captions and transcript: @string.Join(", ", video.Captions.Select(c => ResourceService.LanguageLabel(c.Language)))</span> }
+            else if (video.YouTubeHasCaptions) { <span>Captions provided by YouTube</span> }
+        </p>
+    </header>
+
+    @if (TempData["ResourceMessage"] is string message)
+    {
+        <p class="alert alert-success" role="status">@message</p>
+    }
+    @if (!resource.IsPublished)
+    {
+        <p class="alert alert-warning">Draft: only administrators can see this video.</p>
+    }
+
+    <form id="video-activity" hidden>@Html.AntiForgeryToken()</form>
+    <script type="application/json" id="video-config">@Html.Raw(JsonSerializer.Serialize(config))</script>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <section aria-labelledby="player-heading" class="mb-3">
+                <h2 class="visually-hidden" id="player-heading">Video player</h2>
+                <div class="video-frame" data-speech-skip>
+                    @if (resource.IsYouTube)
+                    {
+                        <div id="youtube-player" class="video-embed"></div>
+                        <noscript>
+                            <p>JavaScript is needed to play this video here. <a href="https://www.youtube.com/watch?v=@video.YouTubeId">Watch “@resource.Title” on YouTube</a>.</p>
+                        </noscript>
+                    }
+                    else
+                    {
+                        <video id="lesson-video" controls preload="metadata" playsinline aria-describedby="video-help">
+                            <source src="@Url.Action("File", new { id = resource.Id })" type="@resource.File?.ContentType" />
+                            @foreach (var track in video.Captions)
+                            {
+                                <track kind="captions" src="@Url.Action("Caption", new { id = resource.Id, lang = track.Language })"
+                                       srclang="@track.Language" label="@ResourceService.LanguageLabel(track.Language)" default="@(track.Language == video.Captions[0].Language)" />
+                            }
+                            <p>Your browser cannot play this video. <a asp-action="File" asp-route-id="@resource.Id" asp-route-download="true">Download the video</a>.</p>
+                        </video>
+                    }
+                </div>
+                @if (resource.IsYouTube && hasOwnCaptions)
+                {
+                    <div class="video-caption-box" id="video-captions" aria-hidden="true" hidden></div>
+                }
+                <p class="small text-secondary mt-2" id="video-help">
+                    @(resource.IsYouTube
+                        ? "Use the player's own buttons, or the tools below. Captions under the player follow the video; screen reader users can follow the transcript."
+                        : "Use the player's buttons or the tools below. Turn captions on or off and choose the language with the player's captions (CC) button.")
+                </p>
+
+                <div class="video-tools" role="group" aria-label="Video tools">
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-video-back>Back 10 seconds</button>
+                    <label class="form-label mb-0 small" for="video-rate">Speed</label>
+                    <select id="video-rate" class="form-select form-select-sm w-auto">
+                        <option value="0.75">0.75×</option>
+                        <option value="1" selected>1× (normal)</option>
+                        <option value="1.25">1.25×</option>
+                        <option value="1.5">1.5×</option>
+                        <option value="2">2×</option>
+                    </select>
+                    @if (resource.IsYouTube && hasOwnCaptions)
+                    {
+                        <label class="form-label mb-0 small" for="caption-language">Captions</label>
+                        <select id="caption-language" class="form-select form-select-sm w-auto">
+                            <option value="">Off</option>
+                            @foreach (var track in video.Captions)
+                            {
+                                <option value="@track.Language" selected="@(track == video.Captions[0])">@ResourceService.LanguageLabel(track.Language)</option>
+                            }
+                        </select>
+                    }
+                    <button type="button" class="btn btn-outline-secondary btn-sm" data-video-restart>Restart from the beginning</button>
+                </div>
+                <p class="small mt-2 mb-0" id="video-status" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="card p-3 mb-3" aria-labelledby="progress-heading">
+                <h2 class="h6 mb-2" id="progress-heading">Your progress</h2>
+                <div class="resource-progress">
+                    <progress id="video-progress" max="100" value="@item.PercentWatched" aria-labelledby="progress-heading"></progress>
+                    <span id="video-progress-text">
+                        @(item.IsCompleted ? "Completed." : $"Watched {item.PercentWatched}%.")
+                    </span>
+                </div>
+                <p class="small text-secondary mb-0 mt-1">
+                    A video counts as completed when you have played at least @Model.CompletionPercent% of it. Skipping ahead does not count.
+                    Your place is saved automatically, so you can continue on any device.
+                </p>
+            </section>
+
+            @if (Model.Checkpoints.Count > 0)
+            {
+                <section class="card p-3 mb-3 checkpoint-panel" id="checkpoint-panel" aria-labelledby="checkpoint-heading" hidden>
+                    <h2 class="h5" id="checkpoint-heading" tabindex="-1">Question</h2>
+                    @foreach (var checkpoint in Model.Checkpoints)
+                    {
+                        var index = checkpoint.Checkpoint.QuestionIndex;
+                        <form class="checkpoint-form" data-checkpoint="@index" hidden>
+                            <fieldset>
+                                <legend class="h6">@checkpoint.Question.Text</legend>
+                                @for (var o = 0; o < checkpoint.Question.Options.Count; o++)
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="selected" id="cp-@index-@o" value="@o" required />
+                                        <label class="form-check-label" for="cp-@index-@o">@letters[Math.Min(o, letters.Length - 1)]. @checkpoint.Question.Options[o]</label>
+                                    </div>
+                                }
+                            </fieldset>
+                            <div class="d-flex flex-wrap gap-2 mt-2">
+                                <button type="submit" class="btn btn-primary btn-sm">Check answer</button>
+                                <button type="button" class="btn btn-outline-secondary btn-sm" data-checkpoint-continue>Skip and continue the video</button>
+                            </div>
+                            <div class="checkpoint-feedback mt-2" role="status" aria-live="polite"></div>
+                        </form>
+                    }
+                    <p class="small text-secondary mb-0 mt-2">Practice question from the lesson quiz. It does not change your quiz score.</p>
+                </section>
+            }
+
+            @if (Model.Transcripts.Count > 0)
+            {
+                <section class="card p-3 mb-3" aria-labelledby="transcript-heading" data-speech-skip>
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <h2 class="h5 mb-0" id="transcript-heading">Transcript</h2>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var transcript in Model.Transcripts)
+                            {
+                                <a class="btn btn-sm btn-outline-primary" asp-action="Transcript" asp-route-id="@resource.Id" asp-route-lang="@transcript.Language">Download transcript (@transcript.Label, text)</a>
+                            }
+                        </div>
+                    </div>
+                    @if (Model.Transcripts.Count > 1)
+                    {
+                        <div class="btn-group mt-2" role="group" aria-label="Transcript language">
+                            @foreach (var transcript in Model.Transcripts)
+                            {
+                                <button type="button" class="btn btn-sm btn-outline-primary" data-transcript-lang="@transcript.Language"
+                                        aria-pressed="@(transcript == Model.Transcripts[0] ? "true" : "false")">@transcript.Label</button>
+                            }
+                        </div>
+                    }
+                    <div class="row g-2 align-items-end mt-1">
+                        <div class="col-sm-7">
+                            <label class="form-label small mb-1" for="transcript-search">Search the transcript</label>
+                            <input type="search" class="form-control form-control-sm" id="transcript-search" autocomplete="off" />
+                        </div>
+                        <div class="col-sm-5">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="transcript-follow" checked />
+                                <label class="form-check-label small" for="transcript-follow">Highlight and follow the video</label>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="small text-secondary mt-1 mb-1" id="transcript-count" role="status" aria-live="polite"></p>
+                    @foreach (var transcript in Model.Transcripts)
+                    {
+                        <ol class="transcript list-unstyled" data-transcript="@transcript.Language" lang="@transcript.Language"
+                            aria-label="Transcript, @transcript.Label" hidden="@(transcript != Model.Transcripts[0])">
+                            @foreach (var cue in transcript.Cues)
+                            {
+                                <li><button type="button" class="transcript-cue" data-seek="@cue.Start.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-end="@cue.End.ToString(System.Globalization.CultureInfo.InvariantCulture)"><span class="transcript-time">@TimeText.Format(cue.Start)</span> <span class="transcript-text">@cue.Text</span></button></li>
+                            }
+                        </ol>
+                    }
+                    <p class="small text-secondary mb-0">Select a line to play the video from that point.</p>
+                </section>
+            }
+        </div>
+
+        <div class="col-lg-4">
+            @if (video.Chapters.Count > 0)
+            {
+                <nav class="card p-3 mb-3" aria-labelledby="chapters-heading">
+                    <h2 class="h5" id="chapters-heading">Chapters</h2>
+                    <ol class="chapter-list list-unstyled mb-0">
+                        @foreach (var chapter in video.Chapters)
+                        {
+                            <li><button type="button" class="chapter-button" data-seek="@chapter.StartSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture)"><span class="transcript-time">@TimeText.Format(chapter.StartSeconds)</span> @chapter.Title</button></li>
+                        }
+                    </ol>
+                </nav>
+            }
+
+            @if (resource.LessonId != null)
+            {
+                <section class="card p-3 mb-3" aria-labelledby="moments-heading">
+                    <h2 class="h5" id="moments-heading">Saved moments</h2>
+                    <p class="small text-secondary">Save the current time with a note. Your moments also appear in <a asp-controller="Learning" asp-action="Bookmarks">Bookmarks</a>.</p>
+                    <form asp-action="SaveMoment" method="post" id="moment-form">
+                        <input type="hidden" name="resourceId" value="@resource.Id" />
+                        <input type="hidden" name="seconds" value="@start.ToString(System.Globalization.CultureInfo.InvariantCulture)" />
+                        <label class="form-label small" for="moment-note">Note (optional)</label>
+                        <textarea class="form-control form-control-sm mb-2" id="moment-note" name="note" maxlength="500" rows="2"></textarea>
+                        <button type="submit" class="btn btn-sm btn-primary">Save this moment</button>
+                    </form>
+                    <ul class="moment-list list-unstyled mt-3 mb-0" id="moment-list">
+                        @foreach (var moment in Model.Moments)
+                        {
+                            <li data-moment="@moment.Id">
+                                <button type="button" class="chapter-button" data-seek="@moment.Seconds.ToString(System.Globalization.CultureInfo.InvariantCulture)"><span class="transcript-time">@TimeText.Format(moment.Seconds)</span> @(string.IsNullOrEmpty(moment.Note) ? "Saved moment" : moment.Note)</button>
+                                <form asp-action="DeleteMoment" method="post" class="d-inline" data-delete-moment>
+                                    <input type="hidden" name="momentId" value="@moment.Id" />
+                                    <input type="hidden" name="resourceId" value="@resource.Id" />
+                                    <input type="hidden" name="returnTo" value="Watch" />
+                                    <button type="submit" class="btn btn-link btn-sm p-0">Delete<span class="visually-hidden"> moment @TimeText.Format(moment.Seconds)</span></button>
+                                </form>
+                            </li>
+                        }
+                    </ul>
+                </section>
+            }
+
+            <section class="card p-3 mb-3" aria-labelledby="about-heading">
+                <h2 class="h5" id="about-heading">About this video</h2>
+                @if (!string.IsNullOrWhiteSpace(resource.Description))
+                {
+                    <p>@resource.Description</p>
+                }
+                <ul class="small mb-0">
+                    <li>@(hasOwnCaptions ? "Captions and a transcript are available." : video.YouTubeHasCaptions ? "Captions are provided by YouTube." : "No captions yet.")</li>
+                    @if (video.NarrationDescribesVisuals)
+                    {
+                        <li>The narration describes the important visual information.</li>
+                    }
+                    @if (!string.IsNullOrEmpty(video.SourceUrl))
+                    {
+                        <li>Source: <a href="@video.SourceUrl" rel="noopener" target="_blank">@video.SourceUrl<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+                    }
+                    @if (resource.IsYouTube)
+                    {
+                        <li>Played through YouTube (privacy-enhanced mode). <a href="https://www.youtube.com/watch?v=@video.YouTubeId" rel="noopener" target="_blank">Open on YouTube<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+                    }
+                </ul>
+            </section>
+
+            @if (Model.Related.Count > 0)
+            {
+                <section class="card p-3 mb-3" aria-labelledby="related-heading">
+                    <h2 class="h5" id="related-heading">More for this lesson</h2>
+                    <partial name="_ResourceItems" model="Model.Related" view-data="@(new ViewDataDictionary(ViewData) { ["Compact"] = true })" />
+                    @if (item.Lesson != null)
+                    {
+                        <p class="mt-2 mb-0"><a asp-controller="Learning" asp-action="Details" asp-route-id="@item.Lesson.Id" asp-fragment="lesson-quiz">Take the Knowledge Check</a></p>
+                    }
+                </section>
+            }
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/video-player.js" asp-append-version="true"></script>
+}

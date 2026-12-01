@@ -1,0 +1,81 @@
+@model List<DigitalAccessibilityResearch1.Models.ResourceAnalyticsRow>
+@{
+    ViewData["Title"] = "Admin · Resource analytics";
+    var videos = Model.Where(r => r.Resource.IsVideo).OrderByDescending(r => r.Started).ToList();
+    var documents = Model.Where(r => !r.Resource.IsVideo).OrderByDescending(r => r.Opens).ToList();
+}
+<div class="container py-5">
+    <p><a asp-action="Index">← Back to learning resources</a></p>
+    <h1>Resource analytics</h1>
+    <p class="lead">How learners use lesson videos and documents.</p>
+
+    <section class="mb-5" aria-labelledby="video-analytics">
+        <h2 class="h4" id="video-analytics">Videos</h2>
+        <p class="small text-secondary">
+            <strong>Started</strong>: played at least a few seconds. <strong>Completed</strong>: played the required share (skipping ahead does not count).
+            <strong>Typical drop-off</strong>: median point reached by learners who have not finished.
+            Quiz scores compare learners who completed the video with those who did not (shown with 3 or more learners in each group). This shows a relationship, not a cause.
+        </p>
+        @if (videos.Count == 0)
+        {
+            <p>No videos yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <caption class="visually-hidden">Video usage</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Video</th><th scope="col">Lesson</th><th scope="col">Learners</th><th scope="col">Started</th>
+                            <th scope="col">Completed</th><th scope="col">Average watched</th><th scope="col">Typical drop-off</th><th scope="col">Quiz score: completed / not</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in videos)
+                        {
+                            <tr>
+                                <th scope="row">@row.Resource.Title@(row.Resource.IsPublished ? "" : " (draft)")</th>
+                                <td>@row.LessonTitle</td>
+                                <td>@row.Learners</td>
+                                <td>@row.Started</td>
+                                <td>@row.Completed (@row.CompletionRate%)</td>
+                                <td>@row.AveragePercent%</td>
+                                <td>@(row.MedianDropOffPercent is { } drop ? $"{drop}% of the video" : "—")</td>
+                                <td>@(row.QuizScoreCompleted is { } a ? $"{a}%" : "—") / @(row.QuizScoreNotCompleted is { } b ? $"{b}%" : "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <section aria-labelledby="document-analytics">
+        <h2 class="h4" id="document-analytics">Documents</h2>
+        @if (documents.Count == 0)
+        {
+            <p>No documents yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <caption class="visually-hidden">Document usage</caption>
+                    <thead><tr><th scope="col">Document</th><th scope="col">Lesson</th><th scope="col">Learners who opened it</th><th scope="col">Opens and downloads</th></tr></thead>
+                    <tbody>
+                        @foreach (var row in documents)
+                        {
+                            <tr>
+                                <th scope="row">@row.Resource.Title@(row.Resource.IsPublished ? "" : " (draft)")</th>
+                                <td>@row.LessonTitle</td>
+                                <td>@row.Learners</td>
+                                <td>@row.Opens</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>

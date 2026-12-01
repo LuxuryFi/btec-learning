@@ -1,0 +1,14 @@
+@model DigitalAccessibilityResearch1.Models.ContinueLearningItem
+<section class="card border-primary-subtle p-4 mb-4 continue-learning" aria-labelledby="continue-title">
+    <h2 class="h5" id="continue-title">Continue where you left off</h2>
+    <p class="mb-2">
+        <strong>@Model.Lesson.Title</strong>
+        @if (!string.IsNullOrEmpty(Model.AnchorLabel))
+        {
+            <span>— you last reached “@Model.AnchorLabel”.</span>
+        }
+        <span class="small text-secondary d-block">Last opened <time datetime="@Model.LastVisitedUtc.ToString("O")">@Model.LastVisitedUtc.ToString("yyyy-MM-dd HH:mm") UTC</time></span>
+    </p>
+    <a class="btn btn-primary" asp-controller="Learning" asp-action="Details" asp-route-id="@Model.Lesson.Id"
+       asp-fragment="@(string.IsNullOrEmpty(Model.Anchor) ? null : Model.Anchor)">Continue lesson<span class="visually-hidden">: @Model.Lesson.Title</span></a>
+</section>

@@ -1,0 +1,34 @@
+@model DigitalAccessibilityResearch1.Models.LessonEditViewModel
+@{ bool editing = Model.Id > 0; ViewData["Title"] = editing ? "Edit lesson" : "Create lesson"; }
+<main class="container py-5" style="max-width:940px">
+ <a asp-action="Lessons" class="text-decoration-none">← Back to lessons</a>
+ <h1 class="mt-3">@(editing ? "Edit lesson" : "Create a new lesson")</h1>
+ <p>Use plain text for accessible reading and clearly describe the learning objectives.</p>
+ <form method="post" asp-action="@(editing ? "EditLesson" : "CreateLesson")" class="card p-4">
+  <input asp-for="Id" type="hidden"/>
+  <div asp-validation-summary="All" class="text-danger mb-3" role="alert"></div>
+  <div class="mb-3"><label class="form-label" asp-for="Title"></label><input class="form-control" asp-for="Title" required maxlength="180"/><span class="text-danger" asp-validation-for="Title"></span></div>
+  <div class="mb-3"><label class="form-label" asp-for="Description"></label><textarea class="form-control" asp-for="Description" rows="3" maxlength="600" required></textarea><span class="text-danger" asp-validation-for="Description"></span></div>
+  <div class="row g-3"><div class="col-md-6 mb-3"><label class="form-label" asp-for="Category"></label><input class="form-control" asp-for="Category" required/></div><div class="col-md-3 mb-3"><label class="form-label" asp-for="DifficultyLevel"></label><select class="form-select" asp-for="DifficultyLevel"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div><div class="col-md-3 mb-3"><label class="form-label" asp-for="DurationMinutes">Estimated minutes</label><input type="number" class="form-control" asp-for="DurationMinutes" min="1" max="240"/></div></div>
+  <div class="mb-3"><label class="form-label" asp-for="Content">Introduction (lesson content)</label><textarea class="form-control" asp-for="Content" rows="11" required maxlength="15000"></textarea><span class="text-danger" asp-validation-for="Content"></span></div>
+  <div class="mb-3"><label class="form-label" asp-for="LearningObjectivesText">Learning objectives (one per line)</label><textarea class="form-control" asp-for="LearningObjectivesText" rows="4"></textarea></div>
+  <div class="mb-3"><label class="form-label" asp-for="AccessibilityTip">Accessibility tip</label><textarea class="form-control" asp-for="AccessibilityTip" rows="3"></textarea></div>
+  <fieldset class="border rounded p-3 mb-3">
+   <legend class="h5 float-none w-auto px-2">Structured content (optional)</legend>
+   <p class="small text-secondary" id="structureHelp">All fields are plain text, so they stay readable by screen readers and text-to-speech. Leave them empty to show only the introduction. Separate fields on one line with <code>|</code>.</p>
+   <div class="mb-3"><label class="form-label" asp-for="KeyTermsText">Key terms</label><p class="form-text mt-0" id="keyTermsHelp">One term per line: <code>Term | Definition</code></p><textarea class="form-control" asp-for="KeyTermsText" rows="5" aria-describedby="keyTermsHelp"></textarea></div>
+   <div class="mb-3"><label class="form-label" asp-for="SectionsText">Sections</label>
+    <div class="form-text mt-0" id="sectionsHelp">
+     <p class="mb-1">Start each section with <code>## [Kind] Heading</code>. Kind is one of: Explanation, Scenario, Example, Accessibility.</p>
+     <p class="mb-1">Separate paragraphs with a blank line. Start list items with <code>- </code>. For code, put <code>```HTML Caption text</code> on its own line, then the code, then a line with only <code>```</code>.</p>
+    </div>
+    <textarea class="form-control font-monospace" asp-for="SectionsText" rows="16" spellcheck="false" aria-describedby="sectionsHelp"></textarea></div>
+   <div class="mb-3"><label class="form-label" asp-for="Summary">Summary</label><textarea class="form-control" asp-for="Summary" rows="3" maxlength="2000"></textarea></div>
+   <div class="mb-3"><label class="form-label" asp-for="SelfCheckText">Self-check questions</label><p class="form-text mt-0" id="selfCheckHelp">One per line: <code>Question | Answer</code></p><textarea class="form-control" asp-for="SelfCheckText" rows="4" aria-describedby="selfCheckHelp"></textarea></div>
+   <div class="mb-0"><label class="form-label" asp-for="ReferencesText">References</label><p class="form-text mt-0" id="referencesHelp">One per line: <code>Title | Publisher | https://address | yyyy-MM-dd (date accessed)</code>. Check every source before adding it.</p><textarea class="form-control" asp-for="ReferencesText" rows="4" aria-describedby="referencesHelp"></textarea></div>
+  </fieldset>
+  @if(editing){<div class="form-check mb-3"><input class="form-check-input" type="checkbox" asp-for="IsPublished"/><label class="form-check-label" asp-for="IsPublished">Publish this lesson to students</label><p class="small text-secondary">Published lessons must have at least one quiz question.</p></div>}
+  <div class="d-flex gap-2"><button type="submit" class="btn btn-primary">Save lesson</button><a asp-action="Lessons" class="btn btn-outline-secondary">Cancel</a></div>
+ </form>
+</main>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,334 @@
+WEBVTT
+
+NOTE
+Source: W3C WAI, Web Accessibility Perspectives (compilation), https://www.w3.org/WAI/perspective-videos/ (used with attribution). Vietnamese translation by the AccessLearn project team.
+
+00:00:04.000 --> 00:00:06.120
+Video không chỉ là hình ảnh,
+
+00:00:06.121 --> 00:00:07.920
+mà còn là âm thanh.
+
+00:00:07.921 --> 00:00:12.920
+Không có âm thanh, bạn sẽ phải đoán bộ phim này nói về điều gì.
+
+00:00:14.290 --> 00:00:15.880
+Khó chịu, phải không?
+
+00:00:15.900 --> 00:00:18.280
+Không biết chuyện gì đang diễn ra.
+
+00:00:18.300 --> 00:00:22.000
+Đó là tình cảnh của tất cả những ai không nghe được.
+
+00:00:22.440 --> 00:00:25.240
+Phụ đề giúp video dễ tiếp cận.
+
+00:00:25.300 --> 00:00:30.160
+Điều này cũng tiện cho những ai muốn xem video ở nơi ồn ào.
+
+00:00:30.200 --> 00:00:34.030
+Hoặc ở nơi bạn cần giữ thật, thật yên lặng.
+
+00:00:43.360 --> 00:00:45.580
+Thiết kế tuyệt vời có một điều đặc biệt
+
+00:00:45.581 --> 00:00:48.740
+là gần như không ai để ý đến nó.
+
+00:00:48.741 --> 00:00:53.000
+Nhưng chẳng cần nhiều để khiến mọi thứ trở nên rối rắm và khó chịu.
+
+00:00:53.020 --> 00:00:58.900
+Chọn màu có độ tương phản kém khiến việc điều hướng, đọc và tương tác thật sự khổ sở.
+
+00:00:58.920 --> 00:01:03.880
+Thiết kế tốt nghĩa là đủ độ tương phản giữa màu chữ và màu nền.
+
+00:01:03.900 --> 00:01:08.820
+Không chỉ với văn bản và hình ảnh, mà cả liên kết, biểu tượng và nút bấm.
+
+00:01:08.840 --> 00:01:12.720
+Nếu điều gì đủ quan trọng để cần được nhìn thấy, thì nó cần phải rõ ràng.
+
+00:01:12.740 --> 00:01:16.800
+Và điều này rất cần thiết với người có độ nhạy tương phản thấp.
+
+00:01:16.820 --> 00:01:19.640
+Tình trạng này trở nên phổ biến hơn khi chúng ta có tuổi.
+
+00:01:19.700 --> 00:01:22.720
+Với màu sắc tốt, website và ứng dụng
+
+00:01:22.740 --> 00:01:25.980
+có thể dễ dùng hơn trong nhiều tình huống.
+
+00:01:26.000 --> 00:01:28.620
+Như trong các điều kiện ánh sáng khác nhau.
+
+00:01:34.100 --> 00:01:39.040
+Hãy tưởng tượng bạn chỉ có thể giao tiếp với gia đình bằng cách viết.
+
+00:01:39.060 --> 00:01:42.480
+Đôi khi nói thì dễ hơn nhiều.
+
+00:01:42.500 --> 00:01:46.360
+Một trong những tiến bộ của công nghệ là nhận dạng giọng nói.
+
+00:01:46.380 --> 00:01:48.000
+Dù là tìm kiếm trên web:
+
+00:01:48.020 --> 00:01:50.000
+"Kiến trúc thế kỷ mười chín."
+
+00:01:50.020 --> 00:01:51.200
+Đọc chính tả email:
+
+00:01:51.220 --> 00:01:55.180
+"Gửi email cho Jack Harding."
+
+00:01:55.200 --> 00:01:58.120
+Hay điều khiển ứng dụng chỉ đường.
+
+00:01:58.760 --> 00:02:01.740
+Nhiều người khuyết tật vận động
+
+00:02:01.740 --> 00:02:03.940
+dựa vào nhận dạng giọng nói để dùng máy tính.
+
+00:02:03.960 --> 00:02:05.380
+"Đặt hàng."
+
+00:02:05.400 --> 00:02:09.120
+Nhưng để làm được điều đó, website và ứng dụng cần được lập trình đúng cách.
+
+00:02:09.140 --> 00:02:12.160
+"Đi? Hủy?"
+
+00:02:12.161 --> 00:02:14.920
+Nhận dạng giọng nói cũng có thể giúp nhiều người khác
+
+00:02:14.921 --> 00:02:17.740
+bị hạn chế tạm thời, như bị thương ở tay.
+
+00:02:17.760 --> 00:02:18.740
+"Đặt hàng."
+
+00:02:18.760 --> 00:02:21.240
+Nó cũng có thể giúp chấn thương không trở nặng hơn,
+
+00:02:21.240 --> 00:02:24.400
+như RSI: chấn thương do lặp đi lặp lại.
+
+00:02:24.420 --> 00:02:27.020
+Hoặc đơn giản cho những người thích dùng giọng nói hơn.
+
+00:02:31.460 --> 00:02:34.600
+"Một số người không thể nhìn thấy chữ trên màn hình này."
+
+00:02:34.600 --> 00:02:38.480
+"May mắn là máy tính có thể chuyển văn bản thành giọng nói."
+
+00:02:38.480 --> 00:02:43.580
+Đây là công nghệ mà nhiều người khiếm thị đã sử dụng từ nhiều năm nay.
+
+00:02:43.600 --> 00:02:47.180
+Nhưng nó cũng quan trọng với nhiều người mắc chứng khó đọc (dyslexia).
+
+00:02:47.200 --> 00:02:51.020
+Và rất hữu ích cho người gặp khó khăn khi đọc chữ.
+
+00:02:52.320 --> 00:02:56.000
+Cũng như những người chỉ đơn giản thích làm nhiều việc cùng lúc.
+
+00:02:56.420 --> 00:02:58.020
+Nhưng để điều này hoạt động,
+
+00:02:58.020 --> 00:03:01.040
+website và ứng dụng phải được lập trình đúng cách.
+
+00:03:01.060 --> 00:03:07.120
+Điều này còn có lợi ích là giúp công cụ tìm kiếm lập chỉ mục nội dung website tốt hơn.
+
+00:03:15.340 --> 00:03:18.700
+Bố cục kém có thể gây rất nhiều khó chịu.
+
+00:03:18.720 --> 00:03:20.960
+Và điều đó cũng đúng với web.
+
+00:03:20.960 --> 00:03:23.340
+Thiết kế tốt bao gồm bố cục tốt
+
+00:03:23.340 --> 00:03:25.780
+và điều đó nghĩa là trải nghiệm người dùng tốt hơn.
+
+00:03:25.800 --> 00:03:31.920
+Bao gồm tiêu đề rõ ràng, thanh điều hướng và kiểu trình bày nhất quán.
+
+00:03:31.940 --> 00:03:37.100
+Bất kỳ người dùng web nào cũng sẽ bực bội với bố cục và thiết kế tồi.
+
+00:03:37.120 --> 00:03:41.160
+Bố cục phức tạp còn khiến việc tìm thông tin trở nên khó khăn
+
+00:03:41.160 --> 00:03:44.620
+hoặc không thể với người khuyết tật thị giác.
+
+00:03:44.640 --> 00:03:48.660
+Và chúng gây bối rối cho người khuyết tật về nhận thức và học tập,
+
+00:03:48.660 --> 00:03:51.980
+những người cần cách trình bày rõ ràng và nhất quán.
+
+00:03:52.000 --> 00:03:58.340
+Thiết kế tồi cũng ảnh hưởng đến bất kỳ ai không thật sự tự tin khi dùng máy tính.
+
+00:04:06.220 --> 00:04:09.600
+Mọi bánh răng có thể đã được đặt đúng chỗ để vận hành.
+
+00:04:09.620 --> 00:04:13.020
+Các kim có thể ở đúng vị trí cần thiết.
+
+00:04:13.020 --> 00:04:16.140
+Nhưng nếu không nhận được phản hồi như mong đợi,
+
+00:04:16.140 --> 00:04:19.780
+bạn sẽ tự hỏi liệu có trục trặc gì không.
+
+00:04:20.340 --> 00:04:22.380
+Trên web cũng vậy.
+
+00:04:22.380 --> 00:04:24.900
+Không có thông báo và phản hồi rõ ràng,
+
+00:04:24.900 --> 00:04:28.220
+người dùng nhanh chóng mất phương hướng và bối rối.
+
+00:04:28.700 --> 00:04:33.620
+Đặc biệt là các thông báo lỗi, vốn thường phức tạp và khó hiểu.
+
+00:04:33.940 --> 00:04:37.880
+Vậy mà làm cho chúng dễ hiểu thường khá đơn giản.
+
+00:04:37.900 --> 00:04:41.380
+Làm cho website và ứng dụng dễ đoán và dễ hiểu
+
+00:04:41.380 --> 00:04:45.960
+giúp người khuyết tật về nhận thức và học tập tiếp cận được,
+
+00:04:46.360 --> 00:04:48.760
+và dễ dùng hơn cho tất cả mọi người.
+
+00:04:48.780 --> 00:04:52.020
+Đặc biệt với những người có kỹ năng máy tính hạn chế.
+
+00:05:01.160 --> 00:05:04.900
+Nhắm trúng một mục tiêu nhỏ đòi hỏi rất nhiều công sức.
+
+00:05:04.900 --> 00:05:08.980
+Nhiều website và ứng dụng giống như bắt người dùng xỏ kim.
+
+00:05:09.000 --> 00:05:14.580
+Nhưng trên web, ta có thể làm vùng nhấp và chạm lớn hơn, dễ dùng hơn.
+
+00:05:14.600 --> 00:05:17.220
+Điều này rất tiện trên thiết bị di động
+
+00:05:17.220 --> 00:05:20.680
+nhất là khi ta có thể đang di chuyển.
+
+00:05:20.700 --> 00:05:24.460
+Và rất quan trọng với người có cử động tay kém linh hoạt.
+
+00:05:32.320 --> 00:05:34.080
+Điều phù hợp với bạn
+
+00:05:35.000 --> 00:05:37.180
+chưa chắc đã phù hợp với người khác.
+
+00:05:37.980 --> 00:05:42.200
+Tuy vậy, tùy chỉnh không phải lúc nào cũng chỉ là chuyện sở thích.
+
+00:05:42.200 --> 00:05:45.060
+Đôi khi, đó là điều bắt buộc.
+
+00:05:45.080 --> 00:05:50.740
+Khả năng điều chỉnh văn bản là thiết yếu với người thị lực kém và người mắc chứng khó đọc.
+
+00:05:50.760 --> 00:05:55.620
+Website và ứng dụng được lập trình đúng cách cho phép tùy chỉnh văn bản.
+
+00:05:55.620 --> 00:06:00.080
+Ví dụ, thay đổi cỡ chữ, khoảng cách, phông chữ và màu sắc
+
+00:06:00.080 --> 00:06:02.620
+mà không mất chức năng hay độ rõ ràng.
+
+00:06:09.140 --> 00:06:10.840
+Thay vì nói:
+
+00:06:10.840 --> 00:06:13.120
+"Đưa ra một giả thuyết còn phiền toái hơn
+
+00:06:13.120 --> 00:06:16.680
+việc bị nói chuyện bằng cú pháp đa âm tiết là điều bất khả",
+
+00:06:16.680 --> 00:06:18.200
+tốt hơn nên nói:
+
+00:06:18.200 --> 00:06:20.700
+"Bị nói chuyện bằng ngôn ngữ dài dòng
+
+00:06:20.700 --> 00:06:23.860
+và phức tạp không cần thiết thật là phiền".
+
+00:06:23.880 --> 00:06:25.980
+Thế nhưng nhiều website thiếu cấu trúc
+
+00:06:25.980 --> 00:06:29.180
+như tiêu đề, danh sách và phân đoạn.
+
+00:06:29.200 --> 00:06:32.920
+Hoặc dùng ngôn ngữ quá phức tạp, biệt ngữ,
+
+00:06:32.920 --> 00:06:35.360
+và từ viết tắt không được giải thích.
+
+00:06:35.380 --> 00:06:39.000
+Điều đó khiến chúng khó dùng và kém hấp dẫn với nhiều người,
+
+00:06:39.000 --> 00:06:41.000
+kể cả người không nói tiếng mẹ đẻ,
+
+00:06:41.000 --> 00:06:45.980
+và khiến người khuyết tật về nhận thức và học tập không thể sử dụng.
+
+00:06:53.180 --> 00:06:55.300
+Không dùng được máy tính
+
+00:06:55.300 --> 00:06:58.260
+vì chuột bị hỏng thật là bực bội.
+
+00:06:58.280 --> 00:07:01.720
+Nhiều người chỉ dùng bàn phím để điều hướng website.
+
+00:07:01.720 --> 00:07:05.140
+Hoặc vì thích như vậy, hoặc vì hoàn cảnh.
+
+00:07:05.160 --> 00:07:07.340
+Dù là bị hạn chế vận động tạm thời,
+
+00:07:07.360 --> 00:07:10.580
+khuyết tật vận động vĩnh viễn,
+
+00:07:10.600 --> 00:07:12.580
+hay đơn giản là chuột bị hỏng,
+
+00:07:12.580 --> 00:07:14.580
+kết quả đều như nhau:
+
+00:07:14.580 --> 00:07:18.520
+Website và ứng dụng cần thao tác được bằng bàn phím.
+
+00:07:20.060 --> 00:07:25.800
+Trợ năng web: Thiết yếu với một số người, hữu ích cho tất cả.

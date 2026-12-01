@@ -1,0 +1,117 @@
+@model DigitalAccessibilityResearch1.Models.LearningPathViewModel
+@using DigitalAccessibilityResearch1.Models
+@using DigitalAccessibilityResearch1.Services
+@{
+    ViewData["Title"] = "Your Learning Path";
+    var weekEnd = Model.WeekStart.AddDays(6);
+    string StatusText(PlanItemStatus s) => s switch
+    {
+        PlanItemStatus.Done => "Done",
+        PlanItemStatus.InProgress => "In progress",
+        _ => "Not started"
+    };
+    string StatusClass(PlanItemStatus s) => s switch
+    {
+        PlanItemStatus.Done => "text-bg-success",
+        PlanItemStatus.InProgress => "text-bg-warning",
+        _ => "text-bg-secondary"
+    };
+}
+
+<main class="container py-5" style="max-width:1100px">
+    <h1>Your Learning Path</h1>
+    <p class="lead">A short plan for this week, based on your quiz results and the lessons you have opened.</p>
+
+    @await Component.InvokeAsync("ContinueLearning")
+
+    <section class="card p-4 mb-4" aria-labelledby="week-title">
+        <h2 class="h4" id="week-title">This week's goals</h2>
+        <p class="text-secondary mb-2">
+            Week of @Model.WeekStart.ToString("d MMM") – @weekEnd.ToString("d MMM yyyy"). A goal is done when you pass its quiz
+            (@LearningProgressService.PassMark% or more) this week.
+        </p>
+        @if (Model.WeeklyGoals.Count == 0)
+        {
+            <p class="alert alert-success mb-0">You have passed every available lesson. Well done! Review the questions below or revisit any lesson.</p>
+        }
+        else
+        {
+            <p class="mb-2"><strong>@Model.WeeklyDone of @Model.WeeklyGoals.Count goals done</strong></p>
+            <progress class="w-100 mb-3" max="@Model.WeeklyGoals.Count" value="@Model.WeeklyDone"
+                      aria-label="Weekly goals done: @Model.WeeklyDone of @Model.WeeklyGoals.Count"></progress>
+            <ol class="list-unstyled mb-0">
+                @foreach (var goal in Model.WeeklyGoals)
+                {
+                    <li class="border rounded p-3 mb-2">
+                        <div class="d-flex flex-wrap justify-content-between gap-2 align-items-start">
+                            <h3 class="h6 mb-1">
+                                <span class="badge @StatusClass(goal.Status) me-1">@StatusText(goal.Status)</span>
+                                @goal.Lesson.Title
+                            </h3>
+                            <a class="btn btn-sm btn-primary" asp-action="Details" asp-route-id="@goal.Lesson.Id"
+                               aria-label="@(goal.Status == PlanItemStatus.Done ? "Review" : "Open") lesson: @goal.Lesson.Title">
+                                @(goal.Status == PlanItemStatus.Done ? "Review" : "Open lesson")
+                            </a>
+                        </div>
+                        <p class="mb-0 small">@goal.Reason</p>
+                        @if (goal.Status != PlanItemStatus.Done && goal.Resources.Count > 0)
+                        {
+                            <p class="mb-0 mt-1 small">
+                                <span>Study materials:</span>
+                                @foreach (var material in goal.Resources)
+                                {
+                                    <a class="ms-1" asp-controller="Resources" asp-action="@(material.IsVideo ? "Watch" : "Details")" asp-route-id="@material.Id">@material.Title<span class="visually-hidden"> (@(material.IsVideo ? "video" : "document"))</span></a>@(material == goal.Resources[^1] ? "" : ";")
+                                }
+                            </p>
+                        }
+                    </li>
+                }
+            </ol>
+        }
+    </section>
+
+    <section class="card p-4 mb-4" aria-labelledby="weak-title">
+        <h2 class="h4" id="weak-title">Questions to review</h2>
+        @if (Model.WeakQuestions.Count == 0)
+        {
+            <p class="mb-0">No weak spots yet. Questions you answer correctly less than @LearningPathService.WeakQuestionThreshold% of the time will appear here.</p>
+        }
+        else
+        {
+            <p class="text-secondary">You answered these correctly less than @LearningPathService.WeakQuestionThreshold% of the time.</p>
+            <ul class="mb-0">
+                @foreach (var weak in Model.WeakQuestions)
+                {
+                    <li class="mb-2">
+                        <span>@weak.Question</span>
+                        <span class="small text-secondary">(@weak.Accuracy% correct over @weak.Answered attempt@(weak.Answered == 1 ? "" : "s"))</span>
+                        <a asp-action="Details" asp-route-id="@weak.LessonId" asp-fragment="lesson-speech-content">Study: @weak.LessonTitle</a>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section aria-labelledby="all-title">
+        <h2 class="h4" id="all-title">All lessons in recommended order</h2>
+        <p>
+            @Model.PassedLessons of @Model.TotalLessons lessons passed. Lessons you have not tried come first,
+            then lessons where your latest score is below @LearningProgressService.PassMark%.
+        </p>
+        <div class="row g-3">
+            @foreach (var lesson in Model.Recommendations)
+            {
+                Model.RecommendationScores.TryGetValue(lesson.Id, out var score);
+                <div class="col-md-4">
+                    <article class="card p-4 h-100">
+                        <h3 class="h5">@lesson.Title</h3>
+                        <p>@lesson.Description</p>
+                        <p><strong>@(score == null ? "Not attempted" : !LearningProgressService.IsPassed(score.Value) ? $"Review recommended: {score}%" : $"Latest score: {score}%")</strong></p>
+                        <a class="btn btn-primary mt-auto" asp-action="Details" asp-route-id="@lesson.Id"
+                           aria-label="@(score == null ? "Start" : "Review") lesson: @lesson.Title">@(score == null ? "Start lesson" : "Review lesson")</a>
+                    </article>
+                </div>
+            }
+        </div>
+    </section>
+</main>

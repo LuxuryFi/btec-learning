@@ -1,0 +1,48 @@
+@model DigitalAccessibilityResearch1.Services.Ai.TutorResult
+
+<article class="tutor-answer card" aria-labelledby="tutor-answer-heading">
+    <div class="card-body p-3">
+        <h3 class="h6" id="tutor-answer-heading" tabindex="-1" data-ai-heading>
+            Answer
+            @if (Model.Answer != null)
+            {
+                <span class="badge text-bg-primary ms-1">AI-generated</span>
+            }
+        </h3>
+        <p class="small text-secondary mb-2"><span class="fw-semibold">Your question:</span> @Model.Question</p>
+
+        @if (Model.Answer is { } answer)
+        {
+            @if (!answer.InScope)
+            {
+                <p class="alert alert-warning small mb-2" role="note">This lesson does not cover that question.</p>
+            }
+            <p>@answer.Answer</p>
+            @if (answer.KeyPoints.Count > 0)
+            {
+                <p class="mb-1 fw-semibold">Key points</p>
+                <ul>
+                    @foreach (var point in answer.KeyPoints)
+                    {
+                        <li>@point</li>
+                    }
+                </ul>
+            }
+            @if (Model.SuggestedLessons.Count > 0)
+            {
+                <p class="mb-1 fw-semibold">Lessons that may help</p>
+                <ul>
+                    @foreach (var lesson in Model.SuggestedLessons)
+                    {
+                        <li><a asp-action="Details" asp-route-id="@lesson.Id">@lesson.Title</a></li>
+                    }
+                </ul>
+            }
+            <p class="small text-secondary mb-0">Answered by AI using only this lesson. It can make mistakes, so check it against the lesson.</p>
+        }
+        else
+        {
+            <p class="alert alert-info mb-0" role="note">@Model.FallbackMessage Try re-reading the lesson sections above, or ask again later.</p>
+        }
+    </div>
+</article>

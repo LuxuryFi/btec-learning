@@ -1,0 +1,21 @@
+@model DigitalAccessibilityResearch1.Models.LessonResourcesViewModel
+@if (Model.Compact)
+{
+    <section class="card p-4 mb-4" aria-labelledby="@Model.HeadingId">
+        <h2 class="h5" id="@Model.HeadingId">Review the lesson materials</h2>
+        <partial name="_ResourceItems" model="Model.Items" view-data="@(new ViewDataDictionary(ViewData) { ["Compact"] = true })" />
+    </section>
+}
+else
+{
+    <section class="card mb-4" aria-labelledby="@Model.HeadingId">
+        <div class="card-body p-4">
+            <h2 class="h4" id="@Model.HeadingId" tabindex="-1" data-progress-anchor>Learning materials</h2>
+            <p class="small text-secondary">
+                Required materials are listed first. Watching a video or opening a document helps you prepare;
+                the lesson is completed by passing the Knowledge Check.
+            </p>
+            <partial name="_ResourceItems" model="Model.Items" />
+        </div>
+    </section>
+}

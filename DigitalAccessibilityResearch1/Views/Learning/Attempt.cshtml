@@ -1,0 +1,51 @@
+@model DigitalAccessibilityResearch1.Models.AttemptReviewViewModel
+@{
+    var attempt = Model.Attempt;
+    var lesson = Model.Review.Lesson;
+    ViewData["Title"] = "Review: " + lesson.Title;
+}
+
+<main class="container py-5 learning-page">
+    <nav aria-label="Breadcrumb" class="mb-3">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-action="MyLearning">My Learning</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Attempt review</li>
+        </ol>
+    </nav>
+
+    <header class="mb-4">
+        <p class="text-uppercase text-primary fw-semibold mb-1">Attempt review</p>
+        <h1>@lesson.Title</h1>
+    </header>
+
+    <section class="card p-4 mb-4" aria-labelledby="attemptSummaryTitle">
+        <h2 id="attemptSummaryTitle" class="h4">Summary</h2>
+        <dl class="row mb-0">
+            <dt class="col-sm-4">Score</dt>
+            <dd class="col-sm-8">
+                @attempt.Score% (@attempt.CorrectCount of @attempt.TotalQuestions correct)
+                @if (Model.Passed)
+                {
+                    <span class="badge bg-success ms-2">Passed</span>
+                }
+                else
+                {
+                    <span class="badge bg-warning text-dark ms-2">Needs improvement (pass mark @DigitalAccessibilityResearch1.Services.LearningProgressService.PassMark%)</span>
+                }
+            </dd>
+            <dt class="col-sm-4">Completed (UTC)</dt>
+            <dd class="col-sm-8"><time datetime="@attempt.CompletedAtUtc.ToString("O")">@attempt.CompletedAtUtc.ToString("yyyy-MM-dd HH:mm")</time></dd>
+            <dt class="col-sm-4">Time taken</dt>
+            <dd class="col-sm-8">@(attempt.DurationSeconds.HasValue ? $"{attempt.DurationSeconds}s (approximate)" : "Not recorded")</dd>
+        </dl>
+    </section>
+
+    <partial name="_AnswerReview" model="Model.Review" />
+
+    @await Component.InvokeAsync("LessonResources", new { lessonId = lesson.Id, compact = true, headingId = "attempt-materials" })
+
+    <div class="d-flex flex-wrap gap-3 mt-4">
+        <a asp-action="Details" asp-route-id="@lesson.Id" class="btn btn-primary">Study the lesson and try again</a>
+        <a asp-action="MyLearning" class="btn btn-outline-primary">Back to My Learning</a>
+    </div>
+</main>

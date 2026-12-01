@@ -1,0 +1,19 @@
+@model string
+@using DigitalAccessibilityResearch1.Services
+@* Renders plain text as paragraphs and bullet lists. All text is HTML-encoded by Razor. *@
+@foreach (var block in LessonText.ToBlocks(Model))
+{
+    if (block is LessonText.Paragraph p)
+    {
+        <p>@p.Text</p>
+    }
+    else if (block is LessonText.BulletList list)
+    {
+        <ul>
+            @foreach (var item in list.Items)
+            {
+                <li>@item</li>
+            }
+        </ul>
+    }
+}

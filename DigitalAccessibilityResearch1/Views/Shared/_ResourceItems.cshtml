@@ -1,0 +1,70 @@
+@model IEnumerable<DigitalAccessibilityResearch1.Models.ResourceListItem>
+@using DigitalAccessibilityResearch1.Services.Resources
+@{
+    var compact = ViewData["Compact"] as bool? ?? false;
+    var showLesson = ViewData["ShowLesson"] as bool? ?? false;
+}
+<ul class="resource-list list-unstyled mb-0">
+    @foreach (var item in Model)
+    {
+        var resource = item.Resource;
+        var captions = resource.Video?.Captions.Select(c => ResourceService.LanguageLabel(c.Language)).ToList() ?? new();
+        var duration = item.Duration > 0 ? TimeText.Format(item.Duration) : null;
+        <li class="resource-item @(compact ? "resource-item-compact" : "")">
+            <div class="resource-badges">
+                <span class="badge @(resource.IsRequired ? "text-bg-primary" : "text-bg-light border")">@(resource.IsRequired ? "Required" : "Optional")</span>
+                <span class="badge text-bg-light border">@(resource.IsVideo ? (resource.IsYouTube ? "Video · YouTube" : "Video") : item.FileType?.Label ?? "Document")</span>
+                @if (!resource.IsPublished)
+                {
+                    <span class="badge text-bg-warning">Draft</span>
+                }
+            </div>
+            @if (resource.IsVideo)
+            {
+                <h3 class="h6 mb-1">
+                    <a asp-controller="Resources" asp-action="Watch" asp-route-id="@resource.Id" asp-route-t="@(item.ResumeAt > 0 ? item.ResumeAt : (double?)null)">
+                        @resource.Title<span class="visually-hidden"> (video@(duration != null ? ", " + duration : ""))</span>
+                    </a>
+                </h3>
+                <p class="small text-secondary mb-1">
+                    @if (duration != null) { <span>@duration · </span> }
+                    @(captions.Count > 0 ? "Captions: " + string.Join(", ", captions) + " · Transcript" : resource.Video?.YouTubeHasCaptions == true ? "Captions on YouTube" : "")
+                    @if (showLesson && item.Lesson != null) { <span> · @item.Lesson.Title</span> }
+                </p>
+                @if (item.Progress != null && (item.PercentWatched > 0 || item.IsCompleted))
+                {
+                    <div class="resource-progress small">
+                        <progress max="100" value="@item.PercentWatched" aria-label="Watched @item.PercentWatched% of @resource.Title"></progress>
+                        <span>
+                            @if (item.IsCompleted) { <strong>Completed</strong> }
+                            else { <span>Watched @item.PercentWatched%</span>@if (item.ResumeAt > 0) { <span> · continue at @TimeText.Format(item.ResumeAt)</span> } }
+                        </span>
+                    </div>
+                }
+            }
+            else
+            {
+                <h3 class="h6 mb-1">
+                    <a asp-controller="Resources" asp-action="Details" asp-route-id="@resource.Id">@resource.Title<span class="visually-hidden"> (@item.FileSummary)</span></a>
+                </h3>
+                <p class="small text-secondary mb-1">
+                    @item.FileSummary
+                    @if (showLesson && item.Lesson != null) { <span> · @item.Lesson.Title</span> }
+                    @if (item.Progress != null) { <span> · opened @item.Progress.LastOpenedUtc.ToString("yyyy-MM-dd")</span> }
+                </p>
+                @if (!compact)
+                {
+                    <p class="mb-1">
+                        <a class="btn btn-sm btn-outline-primary" asp-controller="Resources" asp-action="File" asp-route-id="@resource.Id" asp-route-download="true">
+                            Download<span class="visually-hidden"> @resource.Title</span> (@item.FileSummary)
+                        </a>
+                    </p>
+                }
+            }
+            @if (!compact && !string.IsNullOrWhiteSpace(resource.Description))
+            {
+                <p class="small mb-0">@resource.Description</p>
+            }
+        </li>
+    }
+</ul>

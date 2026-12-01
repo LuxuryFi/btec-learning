@@ -1,0 +1,214 @@
+@model DigitalAccessibilityResearch1.Models.ResourceEditViewModel
+@using DigitalAccessibilityResearch1.Models
+@using DigitalAccessibilityResearch1.Services.Resources
+@{
+    var isNew = Model.Id == null;
+    var existing = Model.Existing;
+    var storage = ViewBag.Storage as StorageOptions ?? new StorageOptions();
+    var kindLabel = Model.IsVideo ? "video" : "document";
+    ViewData["Title"] = (isNew ? "Add " : "Edit ") + kindLabel;
+    var fromRepository = existing?.IsFromRepository == true;
+    var isYouTube = Model.IsVideo && Model.VideoSource == VideoSources.YouTube;
+    var lessonQuestions = Model.Lessons.FirstOrDefault(l => l.Id == Model.LessonId)?.Questions ?? new();
+}
+<div class="container py-5">
+    <p><a asp-action="Index" asp-route-lessonId="@Model.LessonId">← Back to learning resources</a></p>
+    <h1>@(isNew ? $"Add a {kindLabel}" : $"Edit {kindLabel}: {existing?.Title}")</h1>
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    }
+
+    <form asp-action="@(isNew ? "Create" : "Edit")" method="post" enctype="multipart/form-data" class="card p-4" id="resource-form">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="Kind" />
+
+        @if (Model.IsVideo && isNew)
+        {
+            <fieldset class="mb-3">
+                <legend class="h6">Where does the video play from?</legend>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="VideoSource" value="@VideoSources.Upload" id="source-upload" />
+                    <label class="form-check-label" for="source-upload">Upload a video file (MP4 or WebM, up to @storage.MaxVideoMegabytes MB)</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" asp-for="VideoSource" value="@VideoSources.YouTube" id="source-youtube" />
+                    <label class="form-check-label" for="source-youtube">YouTube video</label>
+                </div>
+                <p class="form-text">For videos shared through GitHub, put the file in <code>Media/videos</code> instead; it is added automatically (see <code>Media/README.md</code>).</p>
+            </fieldset>
+        }
+        else
+        {
+            <input type="hidden" asp-for="VideoSource" />
+        }
+
+        <div class="row g-3">
+            <div class="col-md-8">
+                <label asp-for="Title" class="form-label">Title</label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="LessonId" class="form-label">Lesson</label>
+                <select asp-for="LessonId" class="form-select">
+                    <option value="">General library (no lesson)</option>
+                    @foreach (var lesson in Model.Lessons)
+                    {
+                        <option value="@lesson.Id">@lesson.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="col-12">
+                <label asp-for="Description" class="form-label">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="3" aria-describedby="description-help"></textarea>
+                <p class="form-text" id="description-help">What the learner will get from it. For PDFs, mention whether the file is tagged (accessible) or offer a text version.</p>
+            </div>
+            <div class="col-md-4">
+                <div class="form-check mt-md-4">
+                    <input asp-for="IsRequired" class="form-check-input" />
+                    <label asp-for="IsRequired" class="form-check-label"></label>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label asp-for="Order" class="form-label">Order</label>
+                <input asp-for="Order" class="form-control" type="number" min="0" max="999" />
+            </div>
+        </div>
+
+        <hr />
+
+        @if (!isYouTube)
+        {
+            <div class="mb-3" data-source-section="@VideoSources.Upload">
+                <label asp-for="File" class="form-label">@(Model.IsVideo ? "Video file" : "Document file")</label>
+                @if (fromRepository)
+                {
+                    <p class="mb-0">From the repository: <code>@existing!.File!.Key</code>. Replace it by committing a new file to the Media folder.</p>
+                }
+                else
+                {
+                    <input asp-for="File" type="file" class="form-control" accept="@FileTypes.AcceptAttribute(Model.IsVideo ? FileCategory.Video : FileCategory.Document)" aria-describedby="file-help" />
+                    <p class="form-text" id="file-help">
+                        @if (Model.IsVideo)
+                        {
+                            <span>MP4 (H.264/AAC, recommended) or WebM, up to @storage.MaxVideoMegabytes MB.</span>
+                        }
+                        else
+                        {
+                            <span>PDF, Word (.docx), PowerPoint (.pptx), Excel (.xlsx), text (.txt, .md) or CSV, up to @storage.MaxDocumentMegabytes MB. Files with macros, web pages and archives are not accepted.</span>
+                        }
+                        @if (existing?.File != null)
+                        {
+                            <span class="d-block">Current file: @existing.File.OriginalName (@FileTypes.FormatSize(existing.File.Size)). Choose a new file to replace it.</span>
+                        }
+                    </p>
+                }
+            </div>
+        }
+
+        @if (Model.IsVideo)
+        {
+            @if (isNew || isYouTube)
+            {
+                <div class="mb-3" data-source-section="@VideoSources.YouTube">
+                    <label asp-for="YouTubeUrl" class="form-label"></label>
+                    <input asp-for="YouTubeUrl" class="form-control" placeholder="https://www.youtube.com/watch?v=…" />
+                    <p class="form-text">The video plays in privacy-enhanced mode. Progress, chapters, questions and transcript work the same as for uploaded videos.</p>
+                </div>
+            }
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label asp-for="DurationSeconds" class="form-label"></label>
+                    <input asp-for="DurationSeconds" class="form-control" type="number" min="0" step="0.01" aria-describedby="duration-help" />
+                    <p class="form-text" id="duration-help">Filled in automatically for MP4 uploads, and by the first viewer's browser otherwise.</p>
+                </div>
+                <div class="col-md-8">
+                    <label asp-for="SourceUrl" class="form-label"></label>
+                    <input asp-for="SourceUrl" class="form-control" placeholder="https://www.w3.org/WAI/…" />
+                </div>
+            </div>
+
+            <fieldset class="mt-3">
+                <legend class="h6">Captions (WebVTT)</legend>
+                <p class="form-text">A video cannot be published without captions. The same file creates the searchable transcript.</p>
+                <div class="row g-3">
+                    @foreach (var (language, field, removeField, label) in new[] { ("en", "CaptionEn", "RemoveCaptionEn", "English captions"), ("vi", "CaptionVi", "RemoveCaptionVi", "Vietnamese captions") })
+                    {
+                        var current = existing?.Video?.Captions.FirstOrDefault(c => c.Language == language);
+                        <div class="col-md-6">
+                            <label class="form-label" for="@field">@label (.vtt)</label>
+                            <input type="file" class="form-control" id="@field" name="@field" accept=".vtt" />
+                            @if (current != null)
+                            {
+                                <p class="form-text mb-1">Current: @current.File.OriginalName</p>
+                                @if (!current.File.Key.StartsWith(FileStoreKeys.MediaPrefix))
+                                {
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="@removeField" name="@removeField" value="true" />
+                                        <label class="form-check-label" for="@removeField">Remove the @label file</label>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    }
+                </div>
+                @if (isNew || isYouTube)
+                {
+                    <div class="form-check mt-2" data-source-section="@VideoSources.YouTube">
+                        <input asp-for="YouTubeHasCaptions" class="form-check-input" />
+                        <label asp-for="YouTubeHasCaptions" class="form-check-label"></label>
+                        <p class="form-text mb-0">Only if you have no caption file: check that YouTube's captions are accurate (not just automatic).</p>
+                    </div>
+                }
+            </fieldset>
+
+            <div class="form-check mt-3">
+                <input asp-for="NarrationDescribesVisuals" class="form-check-input" aria-describedby="narration-help" />
+                <label asp-for="NarrationDescribesVisuals" class="form-check-label"></label>
+                <p class="form-text" id="narration-help">WCAG 1.2.5: if important information is only shown on screen (text, actions, results), the narration must say it. Record by describing what you do.</p>
+            </div>
+
+            <div class="row g-3 mt-1">
+                <div class="col-md-6">
+                    <label asp-for="ChaptersText" class="form-label"></label>
+                    <textarea asp-for="ChaptersText" class="form-control font-monospace" rows="6" aria-describedby="chapters-help"></textarea>
+                    <p class="form-text" id="chapters-help">One chapter per line: <code>02:15 Understanding WCAG</code>. Times must increase.</p>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="CheckpointsText" class="form-label"></label>
+                    <textarea asp-for="CheckpointsText" class="form-control font-monospace" rows="6" aria-describedby="checkpoints-help"></textarea>
+                    <p class="form-text" id="checkpoints-help">
+                        One per line: time, then the number of a question from the lesson quiz, e.g. <code>01:30 2</code>. The video pauses and asks it.
+                        Practice only; it does not change quiz scores.
+                    </p>
+                    @if (lessonQuestions.Count > 0)
+                    {
+                        <details>
+                            <summary class="small">Quiz questions of the selected lesson</summary>
+                            <ol class="small">
+                                @foreach (var question in lessonQuestions) { <li>@question.Text</li> }
+                            </ol>
+                        </details>
+                    }
+                </div>
+            </div>
+        }
+
+        <hr />
+        <div class="form-check mb-3">
+            <input asp-for="IsPublished" class="form-check-input" />
+            <label asp-for="IsPublished" class="form-check-label"></label>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">@(isNew ? "Add" : "Save")</button>
+            <a class="btn btn-outline-secondary" asp-action="Index" asp-route-lessonId="@Model.LessonId">Cancel</a>
+        </div>
+        <p class="small text-secondary mt-2 mb-0" id="upload-status" role="status" aria-live="polite"></p>
+    </form>
+</div>
+@section Scripts {
+    <script src="~/js/resource-admin.js" asp-append-version="true"></script>
+}

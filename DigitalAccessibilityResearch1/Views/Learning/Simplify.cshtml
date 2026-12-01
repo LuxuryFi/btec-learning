@@ -1,0 +1,9 @@
+@model DigitalAccessibilityResearch1.Services.Ai.SimplifyResult
+@{ ViewData["Title"] = "Simplified: " + Model.Lesson.Title; }
+@* Shown when JavaScript is unavailable; with JavaScript the simplified text appears inside the lesson page. *@
+<main class="container py-5 learning-page">
+    <p class="text-uppercase text-primary fw-semibold mb-1">Simplified lesson</p>
+    <h1 class="h2 mb-3">@Model.Lesson.Title</h1>
+    <partial name="_SimplifiedLesson" model="Model" />
+    <p class="mt-4"><a asp-action="Details" asp-route-id="@Model.Lesson.Id" class="btn btn-outline-primary">Back to the original lesson</a></p>
+</main>

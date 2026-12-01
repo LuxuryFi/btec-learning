@@ -1,0 +1,24 @@
+@model (DigitalAccessibilityResearch1.Models.CodeExample Code, string Id)
+@{
+    var code = Model.Code;
+    var captionId = Model.Id + "-caption";
+    var caption = string.IsNullOrWhiteSpace(code.Caption) ? "Code example" : code.Caption;
+}
+@* Accessible code viewer: indentation preserved, keyboard-scrollable labelled region,
+   copy button with an announced result. Text-to-speech reads the caption but skips the code. *@
+<figure class="code-example">
+    <figcaption id="@captionId" class="code-example-caption">
+        @if (!string.IsNullOrWhiteSpace(code.Language))
+        {
+            <span class="code-example-language">@code.Language</span>
+        }
+        <span>@caption</span>
+    </figcaption>
+    <div class="code-example-toolbar">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-copy-code="@Model.Id" aria-describedby="@captionId">
+            Copy code
+        </button>
+        <span class="small" role="status" aria-live="polite" data-copy-status></span>
+    </div>
+    <pre id="@Model.Id" class="code-example-pre" tabindex="0" role="region" aria-labelledby="@captionId" data-speech-skip><code>@code.Code</code></pre>
+</figure>

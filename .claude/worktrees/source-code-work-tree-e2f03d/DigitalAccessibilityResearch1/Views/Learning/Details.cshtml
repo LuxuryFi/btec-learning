@@ -1,0 +1,1074 @@
+@model DigitalAccessibilityResearch1.Models.Lesson
+@using System.Text.Json
+@using System.Collections.Generic
+@using System.Linq
+
+@{
+    ViewData["Title"] = Model.Title;
+
+    int? score = TempData["QuizScore"] is int s ? s : null;
+    int? correct = TempData["QuizCorrect"] is int c ? c : null;
+
+    var answers = new List<int>();
+
+    if (TempData["QuizAnswers"] is string json)
+    {
+        try
+        {
+            answers = JsonSerializer.Deserialize<List<int>>(json)
+                ?? new List<int>();
+        }
+        catch (JsonException)
+        {
+            answers = new List<int>();
+        }
+    }
+
+    bool hasResult = score.HasValue
+        && answers.Count == Model.Questions.Count
+        && answers.Select((a, i) =>
+            a >= 0 && a < Model.Questions[i].Options.Count)
+            .All(x => x);
+}
+
+<style>
+    .learning-page {
+        max-width: 1200px;
+        margin: auto;
+    }
+
+    .lesson-content {
+        line-height: 1.9;
+        white-space: pre-line;
+    }
+
+    .quiz-option {
+        display: block;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 14px 18px 14px 40px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+        .quiz-option:hover {
+            background: #eff6ff;
+            border-color: #2563eb;
+        }
+
+        .quiz-option:focus-within {
+            outline: 3px solid #2563eb;
+            outline-offset: 2px;
+        }
+
+        .quiz-option:has(input:checked) {
+            background: #dbeafe;
+            border-color: #2563eb;
+        }
+
+    .quiz-step[hidden] {
+        display: none !important;
+    }
+
+    .quiz-progress {
+        height: 12px;
+        background: #e2e8f0;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .quiz-progress-bar {
+        width: 0;
+        height: 100%;
+        background: #2563eb;
+        transition: width .2s;
+    }
+
+    .quiz-jump {
+        min-width: 45px;
+        min-height: 42px;
+    }
+
+    .answer-correct {
+        border: 2px solid #198754 !important;
+        background: #f0fff4;
+        border-radius: 12px;
+    }
+
+    .answer-incorrect {
+        border: 2px solid #dc3545 !important;
+        background: #fff5f5;
+        border-radius: 12px;
+    }
+
+    .answer-correct .answer-status {
+        color: #146c43;
+        font-weight: 700;
+    }
+
+    .answer-incorrect .answer-status {
+        color: #b02a37;
+        font-weight: 700;
+    }
+
+    .answer-review-card {
+        margin-bottom: 18px;
+    }
+
+    .answer-explanation {
+        border-top: 1px solid #cbd5e1;
+        margin-top: 15px;
+        padding-top: 15px;
+    }
+
+    .result-summary {
+        border-radius: 12px;
+        padding: 24px;
+        margin-bottom: 24px;
+    }
+
+    .quiz-timer {
+        font-weight: 700;
+        color: #1d4ed8;
+        font-size: 20px;
+    }
+
+    .question-unanswered {
+        border-color: #dc3545 !important;
+        color: #b02a37 !important;
+    }
+
+    @@media (max-width: 576px) {
+        .result-summary {
+            padding: 16px;
+        }
+
+        .quiz-option {
+            padding: 12px 12px 12px 35px;
+        }
+    }
+</style>
+
+<main class="container py-5 learning-page">
+
+    <div class="mb-4">
+        <a asp-action="Index"
+           class="text-decoration-none">
+            ← Back to Learning Centre
+        </a>
+    </div>
+
+    <!-- LESSON HEADER -->
+    <header class="mb-4">
+
+        <p class="text-primary fw-semibold">
+            @Model.Category
+        </p>
+
+        <h1 class="mb-3">
+            @Model.Title
+        </h1>
+
+        <p class="lead">
+            @Model.Description
+        </p>
+
+        <p class="text-secondary">
+            Difficulty: @Model.DifficultyLevel
+            · Estimated time: @Model.DurationMinutes minutes
+            · @Model.Questions.Count questions
+        </p>
+
+    </header>
+
+    <!-- LESSON CONTENT -->
+    <section class="card mb-4">
+
+        <div class="card-body p-4">
+
+            <h2 class="h4 mb-3">
+                Lesson Content
+            </h2>
+
+            <p class="lesson-content" id="lesson-speech-content">
+                @Model.Content
+            </p>
+
+            <div class="d-flex flex-wrap gap-2 mt-3" role="group" aria-label="Text-to-Speech lesson controls">
+                <button type="button" class="btn btn-outline-primary" id="lesson-speech-play">▶ Listen to lesson</button>
+                <button type="button" class="btn btn-outline-secondary" id="lesson-speech-pause" disabled>Pause</button>
+                <button type="button" class="btn btn-outline-secondary" id="lesson-speech-stop" disabled>Stop</button>
+            </div>
+            <p class="small text-secondary mt-2" id="lesson-speech-status" role="status" aria-live="polite">Text-to-Speech requires browser support and an installed voice.</p>
+
+            <h3 class="h5 mt-4">
+                Learning Objectives
+            </h3>
+
+            <ul>
+                @foreach (var objective in Model.LearningObjectives)
+                {
+                    <li>@objective</li>
+                }
+            </ul>
+
+            <div class="alert alert-info mt-3">
+                <strong>Accessibility Tip:</strong>
+                @Model.AccessibilityTip
+            </div>
+
+        </div>
+
+    </section>
+
+    @if (TempData["QuizError"] is string error)
+    {
+        <div class="alert alert-danger" role="alert">
+            @error
+        </div>
+    }
+
+    @if (hasResult)
+    {
+        int correctAnswers = Model.Questions
+            .Select((q, i) => answers[i] == q.CorrectOption)
+            .Count(x => x);
+
+        int incorrectAnswers =
+            Model.Questions.Count - correctAnswers;
+
+        bool passed = score >= 70;
+
+        <!-- RESULT SUMMARY -->
+        <section class="result-summary border
+            @(passed ? "border-success bg-success-subtle"
+                               : "border-danger bg-danger-subtle")">
+
+            <h2 class="h3 mb-3">
+                Quiz Results
+            </h2>
+
+            <p class="display-5 fw-bold">
+                @score / 100
+            </p>
+
+            <p class="fw-semibold">
+                @(passed ? "✓ Passed" : "✗ Needs Improvement")
+            </p>
+
+            <div class="row g-3 mt-3">
+
+                <div class="col-md-4">
+                    <div class="bg-white border rounded p-3">
+
+                        <strong class="text-success">
+                            Correct Answers
+                        </strong>
+
+                        <p class="h3 mt-2">
+                            @correctAnswers
+                        </p>
+
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="bg-white border rounded p-3">
+
+                        <strong class="text-danger">
+                            Incorrect Answers
+                        </strong>
+
+                        <p class="h3 mt-2">
+                            @incorrectAnswers
+                        </p>
+
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="bg-white border rounded p-3">
+
+                        <strong>
+                            Pass Score
+                        </strong>
+
+                        <p class="h3 mt-2">
+                            70 / 100
+                        </p>
+
+                    </div>
+                </div>
+
+            </div>
+
+            <p class="mt-3 mb-0">
+                Your result has been saved.
+                Review your answers below.
+            </p>
+
+        </section>
+
+        <!-- ANSWER REVIEW -->
+        <section aria-labelledby="answerReviewTitle">
+
+            <h2 id="answerReviewTitle" class="h3 mb-3">
+                Answer Review
+            </h2>
+
+            <p class="text-secondary mb-4">
+                Green borders indicate correct answers.
+                Red borders indicate incorrect answers.
+            </p>
+
+            @for (int i = 0; i < Model.Questions.Count; i++)
+            {
+                var q = Model.Questions[i];
+
+                bool isCorrect =
+                    answers[i] == q.CorrectOption;
+
+                string resultClass = isCorrect
+                    ? "answer-correct"
+                    : "answer-incorrect";
+
+                <article class="card answer-review-card @resultClass">
+
+                    <div class="card-body p-4">
+
+                        <div class="d-flex justify-content-between
+                            align-items-start flex-wrap gap-3 mb-3">
+
+                            <h3 class="h5 mb-0">
+                                @(i + 1). @q.Text
+                            </h3>
+
+                            @if (isCorrect)
+                            {
+                                <span class="badge bg-success">
+                                    ✓ Correct
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">
+                                    ✗ Incorrect
+                                </span>
+                            }
+
+                        </div>
+
+                        <p>
+                            <strong>Your Answer:</strong>
+
+                            <span class="answer-status">
+                                @q.Options[answers[i]]
+                            </span>
+                        </p>
+
+                        <p>
+                            <strong>Correct Answer:</strong>
+                            @q.Options[q.CorrectOption]
+                        </p>
+
+                        <p class="answer-status">
+
+                            @if (isCorrect)
+                            {
+                                <span>
+                                    ✓ Correct - 10 points
+                                </span>
+                            }
+                            else
+                            {
+                                <span>
+                                    ✗ Incorrect - 0 points
+                                </span>
+                            }
+
+                        </p>
+
+                        @if (!isCorrect && q.OptionExplanations != null && answers[i] < q.OptionExplanations.Count && !string.IsNullOrWhiteSpace(q.OptionExplanations[answers[i]]))
+                        {
+                            <div class="alert alert-warning" role="note">
+                                <strong>Why your chosen option is incorrect:</strong>
+                                <p class="mb-0 mt-1">@q.OptionExplanations[answers[i]]</p>
+                            </div>
+                        }
+
+                        <div class="answer-explanation">
+
+                            <strong>
+                                Explanation:
+                            </strong>
+
+                            <p class="mb-0 mt-2">
+                                @q.Explanation
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </article>
+            }
+
+        </section>
+
+        <div class="d-flex flex-wrap gap-3 mt-4">
+
+            <a asp-action="Details"
+               asp-route-id="@Model.Id"
+               class="btn btn-primary">
+                Try Again
+            </a>
+
+            <a asp-action="MyLearning"
+               class="btn btn-outline-primary">
+                View My Learning
+            </a>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Back to Lessons
+            </a>
+
+        </div>
+    }
+    else
+    {
+        <!-- QUIZ FORM -->
+        <section class="card">
+
+            <div class="card-body p-4">
+
+                <h2 class="h4 mb-3">
+                    Knowledge Check
+                </h2>
+
+                <p class="text-secondary">
+                    Answer all @Model.Questions.Count questions.
+                    Each correct answer is worth
+                    @(Model.Questions.Count > 0
+                        ? 100.0 / Model.Questions.Count
+                        : 0) points.
+                    Pass score: 70/100.
+                </p>
+
+                <!-- PROGRESS -->
+                <div class="d-flex justify-content-between
+                    align-items-center mb-2">
+
+                    <strong id="stepLabel">
+                        Question 1 of @Model.Questions.Count
+                    </strong>
+
+                    <span id="timer"
+                          class="quiz-timer"
+                          role="timer"
+                          aria-label="Elapsed quiz time">
+                        00:00
+                    </span>
+
+                </div>
+
+                <div class="quiz-progress mb-3"
+                     id="quizProgress"
+                     role="progressbar"
+                     aria-label="Questions answered"
+                     aria-valuemin="0"
+                     aria-valuemax="@Model.Questions.Count"
+                     aria-valuenow="0">
+
+                    <div class="quiz-progress-bar"
+                         id="quizBar"></div>
+
+                </div>
+
+                <p id="answeredStatus"
+                   role="status"
+                   class="mb-4">
+                    0 of @Model.Questions.Count answered
+                </p>
+
+                <form asp-action="SubmitAnswer"
+                      method="post"
+                      id="learningQuiz">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden"
+                           name="lessonId"
+                           value="@Model.Id" />
+
+                    <input type="hidden"
+                           name="durationSeconds"
+                           id="durationSeconds" />
+
+                    <!-- ALL QUESTIONS -->
+                    @for (int i = 0; i < Model.Questions.Count; i++)
+                    {
+                        var q = Model.Questions[i];
+
+                        <fieldset class="quiz-step"
+                                  data-step="@i"
+                                  hidden="@(i != 0)">
+
+                            <legend class="h5 mb-3">
+                                @(i + 1). @q.Text
+                            </legend>
+
+                            @for (int j = 0; j < q.Options.Count; j++)
+                            {
+                                string inputId = $"q{i}_a{j}";
+
+                                <div class="form-check quiz-option">
+
+                                    <input class="form-check-input"
+                                           type="radio"
+                                           id="@inputId"
+                                           name="answers[@i]"
+                                           value="@j" />
+
+                                    <label class="form-check-label"
+                                           for="@inputId">
+
+                                        @("ABCD"[j]). @q.Options[j]
+
+                                    </label>
+
+                                </div>
+                            }
+
+                        </fieldset>
+                    }
+
+                    <!-- QUESTION NAVIGATION -->
+                    <nav aria-label="Quiz question navigation"
+                         class="my-4">
+
+                        <p class="small mb-2">
+                            Select a question to review.
+                            ✓ means answered.
+                        </p>
+
+                        <div id="questionNav"
+                             class="d-flex flex-wrap gap-2">
+                        </div>
+
+                    </nav>
+
+                    <!-- PREVIOUS / NEXT -->
+                    <div class="d-flex gap-2 mb-4">
+
+                        <button type="button"
+                                id="prevBtn"
+                                class="btn btn-outline-primary">
+                            Previous
+                        </button>
+
+                        <button type="button"
+                                id="nextBtn"
+                                class="btn btn-primary">
+                            Next
+                        </button>
+
+                    </div>
+
+                    <hr />
+
+                    <!-- FEEDBACK -->
+                    <h3 class="h5 mt-4">
+                        Learning Experience Feedback
+                    </h3>
+
+                    <p class="text-secondary">
+                        This section is optional.
+                        Your feedback helps us understand
+                        accessibility and learning experience.
+                    </p>
+
+                    <div class="mb-3">
+
+                        <label class="form-label"
+                               for="easeOfUseRating">
+                            How easy was this quiz?
+                        </label>
+
+                        <select class="form-select"
+                                id="easeOfUseRating"
+                                name="easeOfUseRating">
+
+                            <option value="">
+                                Select a rating (optional)
+                            </option>
+
+                            <option value="1">
+                                1 - Very difficult
+                            </option>
+
+                            <option value="2">
+                                2 - Difficult
+                            </option>
+
+                            <option value="3">
+                                3 - Neutral
+                            </option>
+
+                            <option value="4">
+                                4 - Easy
+                            </option>
+
+                            <option value="5">
+                                5 - Very easy
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label class="form-label"
+                               for="studentFeedback">
+                            What accessibility difficulties
+                            did you experience? (optional)
+                        </label>
+
+                        <textarea class="form-control"
+                                  id="studentFeedback"
+                                  name="studentFeedback"
+                                  rows="4"
+                                  maxlength="500"
+                                  placeholder="Describe any difficulties with reading, navigation or accessibility."></textarea>
+
+                    </div>
+
+                    <!-- ERROR MESSAGE -->
+                    <div id="quizError"
+                         class="alert alert-danger"
+                         role="alert"
+                         hidden>
+                        Please answer all questions.
+                    </div>
+
+                    <!-- SUBMIT -->
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+
+                        <button type="submit"
+                                class="btn btn-success">
+                            Submit All Answers
+                        </button>
+
+                        <button type="button"
+                                id="clearDraft"
+                                class="btn btn-outline-secondary">
+                            Clear Saved Draft
+                        </button>
+
+                    </div>
+
+                    <p class="text-secondary small mt-3">
+                        Answers are saved temporarily in this browser.
+                        Quiz time is approximate.
+                    </p>
+
+                </form>
+
+            </div>
+
+        </section>
+
+        <script>
+                (() => {
+
+                    const form =
+                        document.getElementById('learningQuiz');
+
+                    if (!form) return;
+
+                    const steps = Array.from(
+                        form.querySelectorAll('.quiz-step')
+                    );
+
+                    const nav =
+                        document.getElementById('questionNav');
+
+                    const error =
+                        document.getElementById('quizError');
+
+                    const draftKey =
+                        'accesslearn-quiz-@Model.Id';
+
+                    let current = 0;
+                    let elapsed = 0;
+
+                    // FIXED: correct CSS selector
+                    function selected(i) {
+
+                        return form.querySelector(
+                            'input[name="answers[' + i + ']"]:checked'
+                        );
+
+                    }
+
+                    function answeredCount() {
+
+                        return steps.filter((_, i) =>
+                            selected(i) !== null
+                        ).length;
+
+                    }
+
+                    function saveDraft() {
+
+                        try {
+
+                            const draft = {
+
+                                elapsed: elapsed,
+
+                                answers: steps.map((_, i) => {
+
+                                    const input = selected(i);
+
+                                    return input
+                                        ? input.value
+                                        : null;
+
+                                })
+
+                            };
+
+                            localStorage.setItem(
+                                draftKey,
+                                JSON.stringify(draft)
+                            );
+
+                        }
+                        catch (e) {
+
+                            console.warn(
+                                'Could not save quiz draft',
+                                e
+                            );
+
+                        }
+
+                    }
+
+                    // LOAD SAVED ANSWERS
+                    try {
+
+                        const saved = localStorage.getItem(draftKey);
+
+                        if (saved) {
+
+                            const draft = JSON.parse(saved);
+
+                            elapsed = Math.min(
+                                7200,
+                                Math.max(
+                                    0,
+                                    Number(draft.elapsed) || 0
+                                )
+                            );
+
+                            if (Array.isArray(draft.answers)) {
+
+                                draft.answers.forEach((value, i) => {
+
+                                    if (value === null ||
+                                        value === undefined)
+                                        return;
+
+                                    const input = form.querySelector(
+                                        'input[name="answers[' +
+                                        i + ']"][value="' +
+                                        value + '"]'
+                                    );
+
+                                    if (input) {
+                                        input.checked = true;
+                                    }
+
+                                });
+
+                            }
+
+                        }
+
+                    }
+                    catch (e) {
+
+                        console.warn(
+                            'Could not load saved draft',
+                            e
+                        );
+
+                    }
+
+                    // UPDATE INTERFACE
+                    function draw() {
+
+                        steps.forEach((step, i) => {
+
+                            step.hidden = i !== current;
+
+                        });
+
+                        document.getElementById(
+                            'stepLabel'
+                        ).textContent =
+                            `Question ${current + 1} of ${steps.length}`;
+
+                        document.getElementById(
+                            'prevBtn'
+                        ).disabled = current === 0;
+
+                        document.getElementById(
+                            'nextBtn'
+                        ).disabled = current === steps.length - 1;
+
+                        const count = answeredCount();
+
+                        document.getElementById(
+                            'answeredStatus'
+                        ).textContent =
+                            `${count} of ${steps.length} answered`;
+
+                        document.getElementById(
+                            'quizBar'
+                        ).style.width =
+                            steps.length > 0
+                                ? `${count * 100 / steps.length}%`
+                                : '0%';
+
+                        document.getElementById(
+                            'quizProgress'
+                        ).setAttribute(
+                            'aria-valuenow',
+                            count
+                        );
+
+                        nav.replaceChildren();
+
+                        steps.forEach((_, i) => {
+
+                            const button =
+                                document.createElement('button');
+
+                            button.type = 'button';
+
+                            button.className =
+                                'btn btn-sm quiz-jump ' +
+                                (i === current
+                                    ? 'btn-primary'
+                                    : 'btn-outline-primary');
+
+                            button.textContent =
+                                `${i + 1}${selected(i) ? ' ✓' : ''}`;
+
+                            button.setAttribute(
+                                'aria-label',
+                                `Question ${i + 1}, ` +
+                                (selected(i)
+                                    ? 'answered'
+                                    : 'unanswered')
+                            );
+
+                            if (i === current) {
+
+                                button.setAttribute(
+                                    'aria-current',
+                                    'step'
+                                );
+
+                            }
+
+                            button.addEventListener(
+                                'click',
+                                () => {
+
+                                    current = i;
+
+                                    error.hidden = true;
+
+                                    draw();
+
+                                }
+                            );
+
+                            nav.appendChild(button);
+
+                        });
+
+                    }
+
+                    // CHANGE ANSWER
+                    form.addEventListener('change', () => {
+
+                        error.hidden = true;
+
+                        saveDraft();
+
+                        draw();
+
+                    });
+
+                    // PREVIOUS
+                    document.getElementById('prevBtn')
+                        .addEventListener('click', () => {
+
+                            if (current > 0) {
+
+                                current--;
+
+                                error.hidden = true;
+
+                                draw();
+
+                            }
+
+                        });
+
+                    // NEXT
+                    document.getElementById('nextBtn')
+                        .addEventListener('click', () => {
+
+                            if (current < steps.length - 1) {
+
+                                current++;
+
+                                error.hidden = true;
+
+                                draw();
+
+                            }
+
+                        });
+
+                    // CLEAR DRAFT
+                    document.getElementById('clearDraft')
+                        .addEventListener('click', () => {
+
+                            if (!confirm(
+                                'Clear all saved answers?'
+                            )) return;
+
+                            form.reset();
+
+                            elapsed = 0;
+                            current = 0;
+
+                            localStorage.removeItem(draftKey);
+
+                            error.hidden = true;
+
+                            updateTimer();
+
+                            draw();
+
+                        });
+
+                    // TIMER
+                    function updateTimer() {
+
+                        const minutes =
+                            Math.floor(elapsed / 60);
+
+                        const seconds =
+                            elapsed % 60;
+
+                        document.getElementById(
+                            'timer'
+                        ).textContent =
+                            String(minutes).padStart(2, '0') +
+                            ':' +
+                            String(seconds).padStart(2, '0');
+
+                    }
+
+                    updateTimer();
+
+                    const timerInterval = setInterval(() => {
+
+                        elapsed = Math.min(
+                            7200,
+                            elapsed + 1
+                        );
+
+                        updateTimer();
+
+                        saveDraft();
+
+                    }, 1000);
+
+                    // SUBMIT - FIXED
+                    form.addEventListener('submit', event => {
+
+                        const unansweredIndex =
+                            steps.findIndex((_, i) =>
+                                selected(i) === null
+                            );
+
+                        if (unansweredIndex !== -1) {
+
+                            event.preventDefault();
+
+                            current = unansweredIndex;
+
+                            error.hidden = false;
+
+                            error.textContent =
+                                `Please answer question ${current + 1} before submitting.`;
+
+                            draw();
+
+                            const firstOption =
+                                steps[current].querySelector(
+                                    'input[type="radio"]'
+                                );
+
+                            if (firstOption) {
+                                firstOption.focus();
+                            }
+
+                            return;
+
+                        }
+
+                        const confirmed = confirm(
+                            'Are you sure you want to submit all answers?'
+                        );
+
+                        if (!confirmed) {
+
+                            event.preventDefault();
+
+                            return;
+
+                        }
+
+                        document.getElementById(
+                            'durationSeconds'
+                        ).value = elapsed;
+
+                        clearInterval(timerInterval);
+
+                        // Keep draft until server confirms success.
+                        // This avoids losing answers if submission fails.
+
+                    });
+
+                    draw();
+
+                })();
+        </script>
+    }
+
+<section class="card p-4 mt-4" aria-labelledby="notesHeading"><h2 id="notesHeading" class="h5">Bookmark this lesson &amp; save notes</h2>
+@if (TempData["BookmarkMessage"] is string bookmarkMessage) { <p role="status" class="alert alert-success">@bookmarkMessage</p> }
+<form asp-action="SaveBookmark" method="post"><input type="hidden" name="lessonId" value="@Model.Id"/><label class="form-label" for="studyNotes">Study notes</label><textarea id="studyNotes" name="notes" maxlength="1500" rows="3" class="form-control mb-2" placeholder="What did you learn?"></textarea><button type="submit" class="btn btn-outline-primary">Save lesson &amp; notes</button><a class="btn btn-link" asp-action="Bookmarks">View saved notes</a></form></section>
+</main>

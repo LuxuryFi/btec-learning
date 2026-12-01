@@ -1,0 +1,43 @@
+@model DigitalAccessibilityResearch1.Services.Ai.SimplifyResult
+
+@if (Model.Simplified is { } simplified)
+{
+    <div class="lesson-simplified" data-simplified-ready>
+        <p class="alert alert-primary small" role="note">
+            <span class="badge text-bg-primary me-1">AI-generated</span>
+            Simplified version written by AI from this lesson. It can make mistakes, so check important details in the original.
+            @if (simplified.SourceTruncated)
+            {
+                <span>This lesson is long, so only its first part was simplified.</span>
+            }
+        </p>
+        @foreach (var part in simplified.Sections)
+        {
+            @if (!string.IsNullOrWhiteSpace(part.Heading))
+            {
+                <h3 class="h5">@part.Heading</h3>
+            }
+            @foreach (var paragraph in part.Paragraphs)
+            {
+                <p>@paragraph</p>
+            }
+        }
+        @if (simplified.Glossary.Count > 0)
+        {
+            <h3 class="h5">Words to know</h3>
+            <dl class="lesson-terms">
+                @foreach (var term in simplified.Glossary)
+                {
+                    <dt>@term.Term</dt>
+                    <dd>@term.Meaning</dd>
+                }
+            </dl>
+        }
+    </div>
+}
+else
+{
+    <p class="alert alert-info" role="note" data-simplified-failed>
+        @Model.FallbackMessage The original lesson is shown.
+    </p>
+}

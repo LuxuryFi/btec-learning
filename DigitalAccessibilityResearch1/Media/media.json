@@ -1,0 +1,206 @@
+{
+  // Describes the files in this folder. See Media/README.md (Vietnamese) for how to add your own videos.
+  // An entry is applied when it is new or when you change it; restart the app to apply changes.
+  "resources": [
+    {
+      "file": "videos/w3c-intro-web-accessibility.mp4",
+      "lesson": "Understanding WCAG 2.2",
+      "title": "Introduction to Web Accessibility and W3C Standards (W3C video)",
+      "description": "A 4-minute introduction by W3C: what web accessibility is, who benefits, and the W3C standards WCAG, ATAG and UAAG with the four principles. Video by W3C WAI, used with attribution.",
+      "required": true,
+      "order": 1,
+      "publish": true,
+      "narrationDescribesVisuals": true,
+      "sourceUrl": "https://www.w3.org/WAI/videos/standards-and-benefits/",
+      "chapters": [
+        "00:00 Introduction",
+        "00:25 What web accessibility means",
+        "00:46 Benefits for everyone",
+        "01:09 Accessibility in code, tools and browsers",
+        "02:05 W3C standards and WCAG",
+        "02:30 The four principles (POUR)",
+        "02:59 ATAG and UAAG",
+        "03:21 Disability and human rights"
+      ],
+      "checkpoints": [ "02:20 2", "02:59 1" ]
+    },
+    {
+      "youtube": "https://www.youtube.com/watch?v=3f31oufqFSM",
+      "captions": "videos/w3c-perspectives-compilation",
+      "lesson": "Introduction to Digital Accessibility",
+      "title": "Web Accessibility Perspectives: 10 short scenes (W3C video)",
+      "description": "Ten short scenes showing how accessibility helps people with disabilities and everyone else: captions, contrast, voice recognition, text to speech, layout, feedback, large targets, custom text, clear language and keyboard use. Video by W3C WAI, used with attribution. W3C also offers an audio-described version on its Perspectives page.",
+      "required": true,
+      "order": 1,
+      "publish": true,
+      "durationSeconds": 456,
+      "narrationDescribesVisuals": true,
+      "sourceUrl": "https://www.w3.org/WAI/perspective-videos/",
+      "chapters": [
+        "00:00 Video captions",
+        "00:40 Colors with good contrast",
+        "01:32 Voice recognition",
+        "02:28 Text to speech",
+        "03:10 Clear layout and design",
+        "04:02 Notifications and feedback",
+        "04:58 Large links, buttons and controls",
+        "05:28 Customizable text",
+        "06:05 Understandable content",
+        "06:50 Keyboard compatibility"
+      ],
+      "checkpoints": [ "00:40 3", "03:10 8", "07:26 2" ]
+    },
+    {
+      "file": "documents/keyboard-testing-checklist.md",
+      "lesson": "Keyboard Navigation",
+      "title": "Keyboard testing checklist",
+      "description": "Step-by-step checklist for testing a page with the keyboard only, with the related WCAG success criteria.",
+      "required": true,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/alt-text-decision-guide.md",
+      "lesson": "Text Alternatives for Images",
+      "title": "Alt text decision guide",
+      "description": "Five questions to decide the right text alternative for any image, with examples.",
+      "required": true,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/colour-contrast-checklist.md",
+      "lesson": "Readable Text and Colour Contrast",
+      "title": "Colour and contrast checklist",
+      "description": "Minimum contrast ratios for text and controls, and how to measure them.",
+      "required": true,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/accessible-forms-checklist.md",
+      "lesson": "Accessible Forms and Error Messages",
+      "title": "Accessible forms checklist",
+      "description": "Labels, instructions, error messages and sign-in: what to check in every form.",
+      "required": true,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/headings-and-landmarks-checklist.md",
+      "lesson": "Headings, Landmarks and Page Structure",
+      "title": "Headings and landmarks checklist",
+      "description": "Page titles, heading levels, landmarks and reading order.",
+      "required": true,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/captions-and-transcripts-guide.md",
+      "lesson": "Captions, Transcripts and Audio Description",
+      "title": "Captions, transcripts and audio description guide",
+      "description": "What each media alternative is, the WCAG requirements, and how to write WebVTT captions.",
+      "required": true,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/nvda-screen-reader-quick-reference.md",
+      "lesson": "ARIA and Screen Reader Basics",
+      "title": "NVDA screen reader quick reference",
+      "description": "The NVDA keys you need for testing, and a 10-minute screen reader test.",
+      "required": true,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/links-buttons-and-targets-checklist.md",
+      "lesson": "Links, Buttons and Touch Targets",
+      "title": "Links, buttons and touch targets checklist",
+      "description": "When to use a link or a button, clear link text, and minimum target sizes.",
+      "required": true,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/wcag-22-aa-quick-reference.pdf",
+      "lesson": "Understanding WCAG 2.2",
+      "title": "WCAG 2.2 Level A and AA quick reference (PDF)",
+      "description": "All 55 Level A and AA success criteria on one printable page set, grouped by principle. Tagged PDF; a text version is also available.",
+      "required": false,
+      "order": 2,
+      "publish": true
+    },
+    {
+      "file": "documents/wcag-22-aa-quick-reference.md",
+      "lesson": "Understanding WCAG 2.2",
+      "title": "WCAG 2.2 Level A and AA quick reference (text version)",
+      "description": "The same quick reference as plain text, for screen readers, translation tools and copying.",
+      "required": false,
+      "order": 3,
+      "publish": true
+    },
+    {
+      "file": "documents/motion-and-time-limits-checklist.md",
+      "lesson": "Motion, Animation and Time Limits",
+      "title": "Motion and time limits checklist",
+      "description": "Time limits, moving content, flashing and reduced motion.",
+      "required": true,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/accessible-tables-checklist.md",
+      "lesson": "Accessible Tables and Data",
+      "title": "Accessible data tables checklist",
+      "description": "Captions, header cells and scope, with a worked example.",
+      "required": true,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/clear-language-checklist.md",
+      "lesson": "Clear Language and Cognitive Accessibility",
+      "title": "Clear language checklist",
+      "description": "Writing and page design tips that help people with cognitive and learning disabilities.",
+      "required": true,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/zoom-reflow-text-spacing-test.md",
+      "lesson": "Zoom, Reflow and Text Spacing",
+      "title": "Zoom, reflow and text spacing test steps",
+      "description": "How to test 200% text, 400% reflow, text spacing, hover content and orientation.",
+      "required": true,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/accessibility-test-log-template.csv",
+      "lesson": "Accessibility Testing: Automated and Manual",
+      "title": "Accessibility test log template (CSV)",
+      "description": "A spreadsheet template for recording issues found by automated and manual tests. Opens in Excel or Google Sheets.",
+      "required": false,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/accessible-online-assessment-checklist.md",
+      "lesson": "Accessible Online Assessments",
+      "title": "Accessible online assessment checklist",
+      "description": "What to check before, during and after an online quiz or exam.",
+      "required": true,
+      "order": 1,
+      "publish": true
+    },
+    {
+      "file": "documents/accessibility-glossary.md",
+      "title": "Accessibility glossary",
+      "description": "Short definitions of the accessibility terms used across all lessons.",
+      "required": false,
+      "order": 1,
+      "publish": true
+    }
+  ]
+}

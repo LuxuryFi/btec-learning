@@ -1,0 +1,75 @@
+@model DigitalAccessibilityResearch1.Models.DocumentDetailsViewModel
+@{
+    var item = Model.Item;
+    var resource = item.Resource;
+    ViewData["Title"] = resource.Title;
+    var canPreview = Model.FileAvailable && item.FileType?.Inline == true;
+}
+<div class="container py-5">
+    <p>
+        @if (item.Lesson != null)
+        {
+            <a asp-controller="Learning" asp-action="Details" asp-route-id="@item.Lesson.Id" asp-fragment="lesson-materials">← Back to @item.Lesson.Title</a>
+        }
+        else
+        {
+            <a asp-action="Index">← Back to Learning resources</a>
+        }
+    </p>
+    <header class="mb-4">
+        <p class="text-primary fw-semibold mb-1">@(resource.IsRequired ? "Required material" : "Optional material")@(item.Lesson != null ? " · " + item.Lesson.Category : "")</p>
+        <h1>@resource.Title</h1>
+        @if (!string.IsNullOrWhiteSpace(resource.Description))
+        {
+            <p class="lead">@resource.Description</p>
+        }
+    </header>
+
+    <section class="card p-4 mb-4" aria-labelledby="document-file">
+        <h2 class="h5" id="document-file">File</h2>
+        <dl class="row mb-3">
+            <dt class="col-sm-3">Type and size</dt><dd class="col-sm-9">@item.FileSummary</dd>
+            <dt class="col-sm-3">Lesson</dt><dd class="col-sm-9">@(item.Lesson?.Title ?? "General library")</dd>
+            <dt class="col-sm-3">Updated</dt><dd class="col-sm-9"><time datetime="@resource.UpdatedAtUtc.ToString("O")">@resource.UpdatedAtUtc.ToString("yyyy-MM-dd")</time></dd>
+            @if (item.Progress != null)
+            {
+                <dt class="col-sm-3">You opened it</dt><dd class="col-sm-9">@item.Progress.OpenCount time@(item.Progress.OpenCount == 1 ? "" : "s"), last on @item.Progress.LastOpenedUtc.ToString("yyyy-MM-dd")</dd>
+            }
+        </dl>
+        @if (Model.FileAvailable)
+        {
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary" asp-action="File" asp-route-id="@resource.Id" asp-route-download="true">Download (@item.FileSummary)</a>
+                @if (canPreview)
+                {
+                    <a class="btn btn-outline-primary" asp-action="File" asp-route-id="@resource.Id" target="_blank" rel="noopener">Open in a new tab<span class="visually-hidden"> (@item.FileSummary)</span></a>
+                }
+            </div>
+            @if (!canPreview)
+            {
+                <p class="small text-secondary mt-2 mb-0">This file type opens in its own application after downloading.</p>
+            }
+        }
+        else
+        {
+            <p class="alert alert-warning mb-0" role="alert">The file is not available on this server. Please tell your teacher or administrator.</p>
+        }
+    </section>
+
+    @if (canPreview)
+    {
+        <section class="card p-4 mb-4" aria-labelledby="document-preview">
+            <h2 class="h5" id="document-preview">Preview</h2>
+            <p class="small text-secondary">If the preview is hard to read, download the file or open it in a new tab and use your PDF reader's zoom and reading tools.</p>
+            <iframe class="document-preview" src="@Url.Action("File", new { id = resource.Id })" title="Preview of @resource.Title (PDF)" loading="lazy"></iframe>
+        </section>
+    }
+
+    @if (Model.Related.Count > 0)
+    {
+        <section class="card p-4" aria-labelledby="related-materials">
+            <h2 class="h5" id="related-materials">Other materials for this lesson</h2>
+            <partial name="_ResourceItems" model="Model.Related" view-data="@(new ViewDataDictionary(ViewData) { ["Compact"] = true })" />
+        </section>
+    }
+</div>

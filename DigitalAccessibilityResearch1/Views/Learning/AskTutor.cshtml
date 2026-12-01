@@ -1,0 +1,9 @@
+@model DigitalAccessibilityResearch1.Services.Ai.TutorResult
+@{ ViewData["Title"] = "Lesson tutor: " + Model.Lesson.Title; }
+@* Shown when JavaScript is unavailable; with JavaScript the answer appears inside the lesson page. *@
+<main class="container py-5 learning-page">
+    <p class="text-uppercase text-primary fw-semibold mb-1">Ask about this lesson</p>
+    <h1 class="h2 mb-3">@Model.Lesson.Title</h1>
+    <partial name="_TutorAnswer" model="Model" />
+    <p class="mt-4"><a asp-action="Details" asp-route-id="@Model.Lesson.Id" asp-fragment="lesson-tutor" class="btn btn-outline-primary">Back to the lesson</a></p>
+</main>

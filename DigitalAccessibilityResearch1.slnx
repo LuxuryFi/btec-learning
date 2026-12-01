@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="DigitalAccessibilityResearch1/DigitalAccessibilityResearch1.csproj" />
+  <Project Path="DigitalAccessibilityResearch1.Tests/DigitalAccessibilityResearch1.Tests.csproj" />
+</Solution>

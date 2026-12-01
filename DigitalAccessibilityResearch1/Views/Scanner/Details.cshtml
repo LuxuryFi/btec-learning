@@ -1,0 +1,166 @@
+@model DigitalAccessibilityResearch1.Models.AccessibilityScan
+@using DigitalAccessibilityResearch1.Models
+@using DigitalAccessibilityResearch1.Services
+@{
+    ViewData["Title"] = $"Accessibility scan #{Model.Id}";
+    var comparison = (ScanComparison)ViewBag.Comparison;
+    int? previousId = ViewBag.PreviousId;
+    var lessons = ViewBag.Lessons as List<Lesson> ?? new();
+    string[] impactOrder = { "critical", "serious", "moderate", "minor", "" };
+    var violations = Model.Findings.Where(f => f.Kind == ScanFindingKinds.Violation)
+        .GroupBy(f => f.RuleId)
+        .OrderBy(g => Array.IndexOf(impactOrder, g.First().Impact))
+        .ThenByDescending(g => g.Sum(f => f.NodeCount))
+        .ToList();
+    var review = Model.Findings.Where(f => f.Kind == ScanFindingKinds.NeedsReview).GroupBy(f => f.RuleId).ToList();
+    string ImpactLabel(string impact) => impact.Length == 0 ? "Not rated" : char.ToUpperInvariant(impact[0]) + impact[1..];
+}
+
+<main class="container py-5" style="max-width:1100px">
+    <a asp-action="Index" class="text-decoration-none">← Accessibility Scanner</a>
+    <h1 class="mt-3">Scan #@Model.Id</h1>
+    <p class="text-secondary">
+        <time datetime="@Model.CreatedAtUtc.ToString("O")">@Model.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm") UTC</time>
+        · axe-core @Model.AxeVersion · viewport @Model.Viewport · WCAG 2.0–2.2 A/AA and best-practice rules
+    </p>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="card p-3 h-100"><span>Pages scanned</span><strong class="h3 mb-0">@Model.PageCount</strong></div></div>
+        <div class="col-6 col-md-3"><div class="card p-3 h-100"><span>Violations (rule × page)</span><strong class="h3 mb-0">@Model.ViolationCount</strong></div></div>
+        <div class="col-6 col-md-3"><div class="card p-3 h-100"><span>Critical or serious</span><strong class="h3 mb-0">@Model.CriticalOrSeriousCount</strong></div></div>
+        <div class="col-6 col-md-3"><div class="card p-3 h-100"><span>Needs manual review</span><strong class="h3 mb-0">@Model.NeedsReviewCount</strong></div></div>
+    </div>
+
+    <section class="card p-4 mb-4" aria-labelledby="compare-title">
+        <h2 class="h5" id="compare-title">Compared with the previous scan</h2>
+        @if (previousId == null)
+        {
+            <p class="mb-0">This is the first scan, so there is nothing to compare yet.</p>
+        }
+        else
+        {
+            <p>
+                Compared with <a asp-action="Details" asp-route-id="@previousId">scan #@previousId</a>, on pages scanned both times:
+                <strong>@comparison.Resolved.Count fixed</strong>, <strong>@comparison.New.Count new</strong>, @comparison.Persisting still present.
+            </p>
+            @if (comparison.New.Count > 0)
+            {
+                <p class="mb-1 fw-semibold">New problems</p>
+                <ul>@foreach (var item in comparison.New) { <li><code>@item.RuleId</code> on @item.PageUrl</li> }</ul>
+            }
+            @if (comparison.Resolved.Count > 0)
+            {
+                <p class="mb-1 fw-semibold">Fixed since the previous scan</p>
+                <ul class="mb-0">@foreach (var item in comparison.Resolved) { <li><code>@item.RuleId</code> on @item.PageUrl</li> }</ul>
+            }
+        }
+    </section>
+
+    <section class="mb-4" aria-labelledby="violations-title">
+        <h2 class="h4" id="violations-title">Violations by rule (@violations.Count)</h2>
+        @if (violations.Count == 0)
+        {
+            <p class="alert alert-success">No automated violations were found on the scanned pages. Manual testing is still needed.</p>
+        }
+        @foreach (var group in violations)
+        {
+            var first = group.First();
+            var related = AccessibilityScanService.LessonsFor(first.RuleId, first.WcagCriteria, lessons);
+            var headingId = "rule-" + first.RuleId;
+            <article class="card mb-3" aria-labelledby="@headingId">
+                <div class="card-body p-4">
+                    <h3 class="h5" id="@headingId">
+                        <span class="badge @(first.Impact is "critical" or "serious" ? "text-bg-danger" : "text-bg-warning") me-1">@ImpactLabel(first.Impact)</span>
+                        @first.Help
+                    </h3>
+                    <p class="mb-2">@first.Description</p>
+                    <dl class="row mb-2">
+                        <dt class="col-sm-3">axe rule</dt><dd class="col-sm-9"><code>@first.RuleId</code></dd>
+                        <dt class="col-sm-3">WCAG</dt>
+                        <dd class="col-sm-9">@(first.WcagCriteria.Count > 0 ? string.Join(", ", first.WcagCriteria) : first.BestPractice ? "Best practice (not a WCAG requirement)" : "Not mapped")</dd>
+                        <dt class="col-sm-3">Affected</dt><dd class="col-sm-9">@group.Sum(f => f.NodeCount) element(s) on @group.Count() page(s)</dd>
+                    </dl>
+
+                    @if (related.Count > 0)
+                    {
+                        <p class="mb-1 fw-semibold">Learn how to fix it</p>
+                        <ul>
+                            @foreach (var lesson in related)
+                            {
+                                <li><a asp-controller="Learning" asp-action="Details" asp-route-id="@lesson.Id">Lesson: @lesson.Title</a></li>
+                            }
+                        </ul>
+                    }
+                    @if (!string.IsNullOrEmpty(first.HelpUrl))
+                    {
+                        <p><a href="@first.HelpUrl" target="_blank" rel="noopener noreferrer">Deque guidance for @first.RuleId<span class="visually-hidden"> (opens in a new tab)</span></a></p>
+                    }
+
+                    @foreach (var finding in group)
+                    {
+                        <details class="mb-2">
+                            <summary>@finding.PageUrl: @finding.NodeCount element(s)</summary>
+                            <ul class="mt-2">
+                                @foreach (var node in finding.Nodes)
+                                {
+                                    <li class="mb-2">
+                                        <div><span class="fw-semibold">Element:</span> <code>@node.Target</code></div>
+                                        <pre class="code-example-pre mt-1" tabindex="0" role="region" aria-label="HTML of the affected element"><code>@node.Html</code></pre>
+                                        @if (!string.IsNullOrWhiteSpace(node.FailureSummary))
+                                        {
+                                            <div class="small" style="white-space:pre-line"><span class="fw-semibold">How to fix:</span> @node.FailureSummary</div>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                            @if (finding.NodeCount > finding.Nodes.Count)
+                            {
+                                <p class="small text-secondary">Showing the first @finding.Nodes.Count of @finding.NodeCount elements.</p>
+                            }
+                        </details>
+                    }
+                </div>
+            </article>
+        }
+    </section>
+
+    <section class="mb-4" aria-labelledby="review-title">
+        <h2 class="h4" id="review-title">Needs manual review (@review.Count rules)</h2>
+        <p>axe could not decide these automatically, for example text over a background image. A person must check each one.</p>
+        @if (review.Count > 0)
+        {
+            <ul>
+                @foreach (var group in review)
+                {
+                    var first = group.First();
+                    <li>
+                        <strong>@first.Help</strong> (<code>@first.RuleId</code>@(first.WcagCriteria.Count > 0 ? ", WCAG " + string.Join(", ", first.WcagCriteria) : "")):
+                        @group.Sum(f => f.NodeCount) element(s) on @string.Join(", ", group.Select(f => f.PageUrl))
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section aria-labelledby="pages-title">
+        <h2 class="h4" id="pages-title">Pages</h2>
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <caption class="visually-hidden">Results per scanned page</caption>
+                <thead><tr><th scope="col">Page</th><th scope="col">Violations</th><th scope="col">Needs review</th><th scope="col">Passed rules</th><th scope="col">Note</th></tr></thead>
+                <tbody>
+                    @foreach (var scannedPage in Model.Pages)
+                    {
+                        <tr>
+                            <th scope="row"><a href="@scannedPage.Url">@(string.IsNullOrWhiteSpace(scannedPage.Title) ? scannedPage.Url : scannedPage.Title)</a> <span class="small text-secondary">@scannedPage.Url</span></th>
+                            <td>@scannedPage.Violations</td>
+                            <td>@scannedPage.NeedsReview</td>
+                            <td>@scannedPage.PassedRules</td>
+                            <td>@(scannedPage.Error ?? "")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>

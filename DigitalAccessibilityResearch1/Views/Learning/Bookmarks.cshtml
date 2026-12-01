@@ -1,0 +1,39 @@
+@model IEnumerable<DigitalAccessibilityResearch1.Models.LearningBookmark>
+@using DigitalAccessibilityResearch1.Models
+@using DigitalAccessibilityResearch1.Services.Resources
+@{
+    ViewData["Title"] = "Bookmarks & Notes";
+    var lessons = ViewBag.Lessons as List<Lesson> ?? new();
+    var resources = ViewBag.Resources as List<LearningResource> ?? new();
+}
+<main class="container py-5"><h1>Bookmarks &amp; Notes</h1><p>Saved lessons, personal study notes and saved video moments.</p>
+@if (TempData["BookmarkMessage"] is string bookmarkMessage) { <p role="status" class="alert alert-success">@bookmarkMessage</p> }
+@if (!Model.Any()) { <p>No saved lessons yet. Open a lesson and save your notes, or save a moment while watching a lesson video.</p> }
+@foreach(var item in Model) { var lesson=lessons.FirstOrDefault(x=>x.Id==item.LessonId); if(lesson==null) continue;
+var moments = (item.Moments ?? new()).Select(m => (Moment: m, Resource: resources.FirstOrDefault(r => r.Id == m.ResourceId))).Where(x => x.Resource != null).ToList();
+<section class="card p-4 mb-3" aria-labelledby="bookmark-@lesson.Id"><h2 class="h5" id="bookmark-@lesson.Id"><a asp-action="Details" asp-route-id="@lesson.Id">@lesson.Title</a></h2>
+<form asp-action="SaveBookmark" method="post"><input type="hidden" name="lessonId" value="@lesson.Id"/><input type="hidden" name="returnTo" value="Bookmarks"/>
+<label class="form-label" for="notes-@lesson.Id">Personal notes</label><textarea class="form-control mb-2" id="notes-@lesson.Id" name="notes" maxlength="1500" rows="3">@item.Notes</textarea><button class="btn btn-primary">Save notes<span class="visually-hidden"> for @lesson.Title</span></button></form>
+@if (moments.Count > 0)
+{
+    <h3 class="h6 mt-3">Saved video moments</h3>
+    @foreach (var group in moments.GroupBy(x => x.Resource!.Id))
+    {
+        var video = group.First().Resource!;
+        <p class="small fw-semibold mb-1">@video.Title</p>
+        <ul class="moment-list list-unstyled">
+            @foreach (var (moment, _) in group.OrderBy(x => x.Moment.Seconds))
+            {
+                <li>
+                    <a asp-controller="Resources" asp-action="Watch" asp-route-id="@video.Id" asp-route-t="@Math.Floor(moment.Seconds)"><span class="transcript-time">@TimeText.Format(moment.Seconds)</span> @(string.IsNullOrEmpty(moment.Note) ? "Saved moment" : moment.Note)</a>
+                    <form asp-controller="Resources" asp-action="DeleteMoment" method="post" class="d-inline">
+                        <input type="hidden" name="momentId" value="@moment.Id" />
+                        <button type="submit" class="btn btn-link btn-sm p-0 ms-2">Delete<span class="visually-hidden"> moment @TimeText.Format(moment.Seconds) of @video.Title</span></button>
+                    </form>
+                </li>
+            }
+        </ul>
+    }
+}
+<form asp-action="RemoveBookmark" method="post" class="mt-2" onsubmit="return confirm('Remove this bookmark? Your notes and saved video moments for this lesson will be deleted.');"><input type="hidden" name="lessonId" value="@lesson.Id"/><button class="btn btn-outline-danger">Remove bookmark<span class="visually-hidden"> for @lesson.Title</span></button></form></section>}
+</main>

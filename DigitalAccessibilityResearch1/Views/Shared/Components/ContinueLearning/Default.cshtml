@@ -1,0 +1,29 @@
+@model DigitalAccessibilityResearch1.Models.ContinueLearningCardModel
+@using DigitalAccessibilityResearch1.Services.Resources
+@if (Model.Lesson != null)
+{
+    <partial name="_ContinueLearningCard" model="Model.Lesson" />
+}
+@if (Model.Video is { } video)
+{
+    <section class="card border-primary-subtle p-4 mb-4 continue-learning" aria-labelledby="continue-watching-title">
+        <h2 class="h5" id="continue-watching-title">Continue watching</h2>
+        <p class="mb-2">
+            <strong>@video.Resource.Title</strong>
+            @if (video.Lesson != null) { <span class="small text-secondary"> · @video.Lesson.Title</span> }
+        </p>
+        <div class="resource-progress small mb-2">
+            <progress max="100" value="@video.PercentWatched" aria-label="Watched @video.PercentWatched% of @video.Resource.Title"></progress>
+            <span>Watched @video.PercentWatched% · stopped at @TimeText.Format(video.ResumeAt)</span>
+        </div>
+        <a class="btn btn-primary" asp-controller="Resources" asp-action="Watch" asp-route-id="@video.Resource.Id" asp-route-t="@video.ResumeAt">Continue at @TimeText.Format(video.ResumeAt)<span class="visually-hidden">: @video.Resource.Title</span></a>
+    </section>
+}
+@if (Model.Recent.Count > 0)
+{
+    <section class="card p-4 mb-4" aria-labelledby="recent-materials-title">
+        <h2 class="h5" id="recent-materials-title">Recently opened materials</h2>
+        <partial name="_ResourceItems" model="Model.Recent" view-data="@(new ViewDataDictionary(ViewData) { ["Compact"] = true, ["ShowLesson"] = true })" />
+        <p class="mb-0 mt-2"><a asp-controller="Resources" asp-action="Index">All learning resources</a></p>
+    </section>
+}

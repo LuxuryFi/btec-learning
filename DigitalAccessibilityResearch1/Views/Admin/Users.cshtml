@@ -1,0 +1,8 @@
+@model IEnumerable<DigitalAccessibilityResearch1.Models.UserRoleViewModel>
+@{ ViewData["Title"]="Admin · Users"; }
+<main class="container py-5"><a asp-action="Lessons" class="text-decoration-none">← Admin</a><h1 class="mt-3">User Roles</h1><p>Normal accounts have the User role. Administrators can manage lessons, view aggregated feedback and assign Admin access.</p>
+ @if(TempData["AdminMessage"] is string message){<div class="alert alert-success" role="status">@message</div>}
+ @if(TempData["AdminError"] is string error){<div class="alert alert-danger" role="alert">@error</div>}
+ <div class="table-responsive"><table class="table table-striped"><thead><tr><th scope="col">Email</th><th scope="col">Roles</th><th scope="col">Change permissions</th></tr></thead><tbody>@foreach(var account in Model){<tr><th scope="row">@account.Email</th><td>@account.Roles</td><td><form asp-action="SetAdmin" method="post"><input type="hidden" name="id" value="@account.Id"/><input type="hidden" name="enabled" value="@(account.IsAdmin?"false":"true")"/><button type="submit" class="btn btn-sm @(account.IsAdmin?"btn-outline-danger":"btn-outline-primary")">@(account.IsAdmin?"Remove Admin":"Grant Admin")</button></form></td></tr>}</tbody></table></div>
+ <p class="text-secondary">You cannot remove your own Admin role while logged in.</p>
+</main>

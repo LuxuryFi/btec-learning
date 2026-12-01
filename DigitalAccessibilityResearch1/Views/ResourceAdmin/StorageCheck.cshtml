@@ -1,0 +1,54 @@
+@model DigitalAccessibilityResearch1.Models.StorageCheckViewModel
+@{ ViewData["Title"] = "Admin · Storage check"; }
+<div class="container py-5">
+    <p><a asp-action="Index">← Back to learning resources</a></p>
+    <h1>Storage check</h1>
+    <p class="lead">Compares the @Model.TotalResources resource records in the database with the files on this server.</p>
+    @if (TempData["AdminMessage"] is string message) { <div class="alert alert-success" role="status">@message</div> }
+
+    <section class="card p-4 mb-3" aria-labelledby="missing-heading">
+        <h2 class="h5" id="missing-heading">Records whose file is missing (@Model.MissingFiles.Count)</h2>
+        @if (Model.MissingFiles.Count == 0)
+        {
+            <p class="mb-0">None. Every record has its files.</p>
+        }
+        else
+        {
+            <p>These were probably uploaded on another computer, or the file was removed from the Media folder. Upload the file again, or unpublish the resource.</p>
+            <ul>
+                @foreach (var resource in Model.MissingFiles)
+                {
+                    <li><a asp-action="Edit" asp-route-id="@resource.Id">@resource.Title</a></li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="card p-4 mb-3" aria-labelledby="orphan-heading">
+        <h2 class="h5" id="orphan-heading">Uploaded files not used by any record (@Model.OrphanUploads.Count)</h2>
+        @if (Model.OrphanUploads.Count == 0)
+        {
+            <p class="mb-0">None.</p>
+        }
+        else
+        {
+            <ul class="small">@foreach (var key in Model.OrphanUploads) { <li><code>@key</code></li> }</ul>
+            <form asp-action="DeleteOrphans" method="post" onsubmit="return confirm('Delete these unused uploaded files? This cannot be undone.');">
+                <button class="btn btn-outline-danger" type="submit">Delete unused uploaded files</button>
+            </form>
+        }
+    </section>
+
+    <section class="card p-4" aria-labelledby="media-heading">
+        <h2 class="h5" id="media-heading">Media folder files not registered (@Model.UnregisteredMedia.Count)</h2>
+        @if (Model.UnregisteredMedia.Count == 0)
+        {
+            <p class="mb-0">None.</p>
+        }
+        else
+        {
+            <p>Restart the app to register them. Files in other folders than <code>Media/videos</code> and <code>Media/documents</code>, and files that fail the type check, are skipped (see the app log).</p>
+            <ul class="small">@foreach (var key in Model.UnregisteredMedia) { <li><code>@key</code></li> }</ul>
+        }
+    </section>
+</div>

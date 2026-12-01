@@ -1,0 +1,94 @@
+@model List<DigitalAccessibilityResearch1.Models.AccessibilityScan>
+@using DigitalAccessibilityResearch1.Services
+@{
+    ViewData["Title"] = "Accessibility Scanner";
+    var pages = ViewBag.Pages as List<ScannablePage> ?? new();
+}
+
+<main class="container py-5" style="max-width:1100px">
+    <a asp-controller="Admin" asp-action="Lessons" class="text-decoration-none">← Admin</a>
+    <h1 class="mt-3">Accessibility Scanner</h1>
+    <p class="lead">Checks pages of this site with <strong>axe-core</strong> and links each problem to WCAG and to the lesson that teaches the fix.</p>
+
+    <div class="alert alert-warning" role="note">
+        <strong>Automated checks find only part of the problems.</strong>
+        A clean result does not prove WCAG conformance. Also test with the keyboard, a screen reader and 200–400% zoom,
+        and judge things a tool cannot, such as whether alt text and link text are meaningful.
+    </div>
+
+    <section class="card p-4 mb-4" aria-labelledby="new-scan-title">
+        <h2 class="h4" id="new-scan-title">New scan</h2>
+        <form id="scan-form" data-axe-src="@Url.Content("~/lib/axe-core/axe.min.js")" data-save-url="@Url.Action("Save")"
+              data-axe-tags="@string.Join(",", AccessibilityScanService.AxeTags)">
+            @Html.AntiForgeryToken()
+            <fieldset>
+                <legend class="h6">Pages to scan</legend>
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-select="all">Select all</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" data-select="none">Select none</button>
+                </div>
+                <div class="row">
+                    @for (var i = 0; i < pages.Count; i++)
+                    {
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="page-@i" name="pages" value="@pages[i].Url" checked="@(i < 13)" />
+                                <label class="form-check-label" for="page-@i">@pages[i].Label <span class="text-secondary small">@pages[i].Url</span></label>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </fieldset>
+            <p class="small text-secondary mt-2">
+                Pages are opened in a hidden frame in your browser while you are signed in as Admin, so the scan sees what users see.
+                Each page takes a few seconds. Keep this tab open until the scan finishes.
+            </p>
+            <button type="submit" class="btn btn-primary">Start scan</button>
+            <p id="scan-status" class="mt-3 mb-0" role="status" aria-live="polite"></p>
+            <progress id="scan-progress" class="w-100 mt-2" max="1" value="0" hidden aria-label="Scan progress"></progress>
+        </form>
+    </section>
+
+    <section aria-labelledby="history-title">
+        <h2 class="h4" id="history-title">Scan history</h2>
+        @if (Model.Count == 0)
+        {
+            <p>No scans yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-striped align-middle">
+                    <caption class="visually-hidden">Previous accessibility scans, newest first</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Scan</th>
+                            <th scope="col">Date (UTC)</th>
+                            <th scope="col">Pages</th>
+                            <th scope="col">Violations</th>
+                            <th scope="col">Critical or serious</th>
+                            <th scope="col">Needs manual review</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var scan in Model)
+                        {
+                            <tr>
+                                <th scope="row"><a asp-action="Details" asp-route-id="@scan.Id">Scan #@scan.Id</a></th>
+                                <td><time datetime="@scan.CreatedAtUtc.ToString("O")">@scan.CreatedAtUtc.ToString("yyyy-MM-dd HH:mm")</time></td>
+                                <td>@scan.PageCount</td>
+                                <td>@scan.ViolationCount</td>
+                                <td>@scan.CriticalOrSeriousCount</td>
+                                <td>@scan.NeedsReviewCount</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    <div id="scan-frame-host" aria-hidden="true"></div>
+</main>
+
+@section Scripts { <script src="~/js/a11y-scanner.js" asp-append-version="true"></script> }

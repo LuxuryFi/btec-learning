@@ -1,0 +1,102 @@
+﻿@model DigitalAccessibilityResearch1.Models.Lesson
+@using DigitalAccessibilityResearch1.Models
+@{
+    string KindLabel(string kind) => kind switch
+    {
+        LessonSectionKinds.Scenario => "Real-world scenario",
+        LessonSectionKinds.Example => "Worked example",
+        LessonSectionKinds.Accessibility => "Accessibility perspective",
+        _ => ""
+    };
+}
+
+<div class="lesson-content">
+    <partial name="_TextBlocks" model="Model.Content" />
+</div>
+
+@if (Model.KeyTerms.Count > 0)
+{
+    <section class="lesson-part" aria-labelledby="lesson-terms">
+        <h3 id="lesson-terms" class="h5" tabindex="-1" data-progress-anchor>Key terms</h3>
+        <dl class="lesson-terms">
+            @foreach (var term in Model.KeyTerms)
+            {
+                <dt>@term.Term</dt>
+                <dd>@term.Definition</dd>
+            }
+        </dl>
+    </section>
+}
+
+@for (var s = 0; s < Model.Sections.Count; s++)
+{
+    var part = Model.Sections[s];
+    var label = KindLabel(part.Kind);
+    var kindClass = "lesson-part-" + part.Kind.ToLowerInvariant();
+    <section class="lesson-part @kindClass" aria-labelledby="lesson-section-@s">
+        @if (label.Length > 0)
+        {
+            <p class="lesson-part-kind mb-1">@label</p>
+        }
+        <h3 id="lesson-section-@s" class="h5" tabindex="-1" data-progress-anchor>@part.Heading</h3>
+        <partial name="_TextBlocks" model="part.Body" />
+        @for (var c = 0; c < part.CodeExamples.Count; c++)
+        {
+            var codeModel = (part.CodeExamples[c], "code-" + s + "-" + c);
+            <partial name="_CodeBlock" model="codeModel" />
+        }
+    </section>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Summary))
+{
+    <section class="lesson-part" aria-labelledby="lesson-summary">
+        <h3 id="lesson-summary" class="h5" tabindex="-1" data-progress-anchor>Summary</h3>
+        <partial name="_TextBlocks" model="Model.Summary" />
+    </section>
+}
+
+@if (Model.SelfCheck.Count > 0)
+{
+    <section class="lesson-part" aria-labelledby="lesson-selfcheck">
+        <h3 id="lesson-selfcheck" class="h5" tabindex="-1" data-progress-anchor>Check your understanding</h3>
+        <p class="small text-secondary">Think of your answer first, then open each question to compare.</p>
+        @foreach (var item in Model.SelfCheck)
+        {
+            <details class="lesson-selfcheck">
+                <summary>@item.Question</summary>
+                <p class="mb-0 mt-2">@item.Answer</p>
+            </details>
+        }
+    </section>
+}
+
+@if (Model.References.Count > 0)
+{
+    <section class="lesson-part" aria-labelledby="lesson-references" data-speech-skip>
+        <h3 id="lesson-references" class="h5" tabindex="-1" data-progress-anchor>References</h3>
+        <ul class="lesson-references">
+            @foreach (var reference in Model.References)
+            {
+                <li>
+                    @if (DigitalAccessibilityResearch1.Services.LessonText.IsHttpUrl(reference.Url))
+                    {
+                        <a href="@reference.Url" rel="noopener noreferrer" target="_blank">@reference.Title<span class="visually-hidden"> (opens in a new tab)</span></a>
+                    }
+                    else
+                    {
+                        <span>@reference.Title</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(reference.Publisher))
+                    {
+                        <span>, @reference.Publisher</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(reference.AccessedOn))
+                    {
+                        <span class="text-secondary">. Accessed @reference.AccessedOn.</span>
+                    }
+                </li>
+            }
+        </ul>
+    </section>
+}

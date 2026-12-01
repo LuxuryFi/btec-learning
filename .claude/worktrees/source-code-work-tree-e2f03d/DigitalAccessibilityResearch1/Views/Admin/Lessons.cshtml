@@ -1,0 +1,18 @@
+@model IEnumerable<DigitalAccessibilityResearch1.Models.LearningContentEntity>
+@using DigitalAccessibilityResearch1.Services
+@{ ViewData["Title"] = "Admin · Lessons"; }
+<main class="container py-5">
+ <header class="mb-4"><p class="text-uppercase text-primary fw-semibold">Administrator</p><h1>Learning Content Management</h1><p class="lead">Create lessons, manage quiz questions and publish learning content.</p></header>
+ <nav class="d-flex gap-2 flex-wrap mb-4" aria-label="Admin pages">
+  <a class="btn btn-primary" asp-action="CreateLesson">+ New lesson</a>
+  <a class="btn btn-outline-primary" asp-action="FeedbackDashboard">Feedback dashboard</a>
+  <a class="btn btn-outline-primary" asp-action="Users">Manage users</a>
+ </nav>
+ @if(TempData["AdminMessage"] is string message){<div class="alert alert-success" role="status">@message</div>}
+ @if(TempData["AdminError"] is string error){<div class="alert alert-danger" role="alert">@error</div>}
+ <div class="row g-3 mb-4"><div class="col-md-4"><div class="card p-3"><span>Lessons</span><strong class="h3">@Model.Count()</strong></div></div><div class="col-md-4"><div class="card p-3"><span>Quiz attempts</span><strong class="h3">@ViewBag.TotalAttempts</strong></div></div><div class="col-md-4"><div class="card p-3"><span>Registered users</span><strong class="h3">@ViewBag.TotalUsers</strong></div></div></div>
+ <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th scope="col">Title</th><th scope="col">Questions</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead><tbody>
+ @foreach(var row in Model){var lesson=LearningCatalog.Deserialize(row);<tr><th scope="row">@row.Title</th><td>@(lesson?.Questions.Count ?? 0)</td><td><span class="badge @(row.IsPublished ? "bg-success" : "bg-secondary")">@(row.IsPublished ? "Published" : "Draft")</span></td><td><div class="d-flex gap-2 flex-wrap"><a asp-action="EditLesson" asp-route-id="@row.Id" class="btn btn-sm btn-outline-primary">Edit lesson</a><a asp-action="Questions" asp-route-id="@row.Id" class="btn btn-sm btn-outline-primary">Questions</a><form asp-action="DeleteLesson" method="post" onsubmit="return confirm('Delete this lesson? Only lessons without history can be removed.');"><input type="hidden" name="id" value="@row.Id"/><button class="btn btn-sm btn-outline-danger" type="submit">Delete</button></form></div></td></tr>}
+ </tbody></table></div>
+ <p class="text-secondary">Lessons with stored attempts or bookmarks must be unpublished instead of deleted, so learning history is preserved.</p>
+</main>

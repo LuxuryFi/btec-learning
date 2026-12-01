@@ -1,0 +1,92 @@
+@model DigitalAccessibilityResearch1.Models.ResourceLibraryViewModel
+@using DigitalAccessibilityResearch1.Models
+@{
+    ViewData["Title"] = "Learning resources";
+    var filtered = !string.IsNullOrEmpty(Model.Search) || Model.LessonId != null || !string.IsNullOrEmpty(Model.Category) || !string.IsNullOrEmpty(Model.Kind);
+}
+<div class="container py-5">
+    <header class="mb-4">
+        <h1>Learning resources</h1>
+        <p class="lead">Documents and videos for every lesson, in one place. Videos have captions and a searchable transcript.</p>
+    </header>
+
+    @if (Model.Recent.Count > 0)
+    {
+        <section class="card p-4 mb-4" aria-labelledby="recent-resources">
+            <h2 class="h5" id="recent-resources">Recently opened</h2>
+            <partial name="_ResourceItems" model="Model.Recent" view-data="@(new ViewDataDictionary(ViewData) { ["Compact"] = true, ["ShowLesson"] = true })" />
+        </section>
+    }
+
+    <form method="get" class="card p-3 mb-4" role="search" aria-label="Filter resources">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label" for="resource-search">Search</label>
+                <input class="form-control" id="resource-search" name="search" value="@Model.Search" maxlength="100" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="resource-lesson">Lesson</label>
+                <select class="form-select" id="resource-lesson" name="lessonId">
+                    <option value="">All lessons</option>
+                    @foreach (var lesson in Model.Lessons)
+                    {
+                        <option value="@lesson.Id" selected="@(Model.LessonId == lesson.Id)">@lesson.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="resource-category">Category</label>
+                <select class="form-select" id="resource-category" name="category">
+                    <option value="">All categories</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category" selected="@(Model.Category == category)">@category</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label" for="resource-kind">Type</label>
+                <select class="form-select" id="resource-kind" name="kind">
+                    <option value="">Documents and videos</option>
+                    <option value="@ResourceKinds.Document" selected="@(Model.Kind == ResourceKinds.Document)">Documents</option>
+                    <option value="@ResourceKinds.Video" selected="@(Model.Kind == ResourceKinds.Video)">Videos</option>
+                </select>
+            </div>
+            <div class="col-md-1 d-grid">
+                <button class="btn btn-primary" type="submit">Filter</button>
+            </div>
+        </div>
+        @if (filtered)
+        {
+            <p class="mt-3 mb-0"><a asp-action="Index">Clear filters</a></p>
+        }
+    </form>
+
+    <section aria-labelledby="resource-results">
+        <h2 class="h4" id="resource-results">@Model.Items.Count resource@(Model.Items.Count == 1 ? "" : "s")</h2>
+        @if (Model.Items.Count == 0)
+        {
+            <p>No resources match these filters.</p>
+        }
+        else
+        {
+            @foreach (var group in Model.Items.GroupBy(i => i.Lesson))
+            {
+                <section class="card p-4 mb-3" aria-labelledby="group-@(group.Key?.Id ?? 0)">
+                    <h3 class="h5" id="group-@(group.Key?.Id ?? 0)">
+                        @if (group.Key != null)
+                        {
+                            <a asp-controller="Learning" asp-action="Details" asp-route-id="@group.Key.Id">@group.Key.Title</a>
+                            <span class="small text-secondary d-block">@group.Key.Category</span>
+                        }
+                        else
+                        {
+                            <span>General library</span>
+                        }
+                    </h3>
+                    <partial name="_ResourceItems" model="group.ToList()" />
+                </section>
+            }
+        }
+    </section>
+</div>

@@ -1,0 +1,262 @@
+@model IEnumerable<DigitalAccessibilityResearch1.Models.TaskAttempt>
+@using System.Text.Json
+
+@{
+    ViewData["Title"] = "My Learning";
+
+    var attempts = Model.ToList();
+
+    var valid = attempts
+        .Where(x => x.TotalQuestions > 0)
+        .ToList();
+
+    int correct = valid.Sum(x => x.CorrectCount);
+
+    int totalQuestions = valid.Sum(x => x.TotalQuestions);
+
+    int accuracy = totalQuestions == 0
+        ? 0
+        : (int)Math.Round(100.0 * correct / totalQuestions);
+
+    var timed = valid
+        .Where(x => x.DurationSeconds.HasValue)
+        .ToList();
+
+    var ratings = valid
+        .Where(x => x.EaseOfUseRating.HasValue)
+        .ToList();
+
+    var chart = valid
+        .OrderBy(x => x.CompletedAtUtc)
+        .Select(x => new
+        {
+            x.Score,
+            Date = x.CompletedAtUtc.ToString("MM/dd")
+        })
+        .ToList();
+}
+
+<main class="container py-5">
+
+    <h1>My Learning</h1><div class="d-flex gap-2 flex-wrap mb-3"><a asp-action="Recommendations" class="btn btn-outline-primary">Personalised recommendations</a><a asp-action="Achievements" class="btn btn-outline-primary">Achievements</a><a asp-action="Bookmarks" class="btn btn-outline-primary">Bookmarks</a></div>
+
+    <p class="lead">
+        Review your quiz performance and learning history.
+    </p>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <strong class="h3">@valid.Count</strong>
+                <span>Quiz attempts</span>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <strong class="h3">@accuracy%</strong>
+                <span>Answer accuracy</span>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <strong class="h3">
+                    @(valid.Any()
+                        ? valid.Max(x => x.Score).ToString()
+                        : "—")
+                </strong>
+
+                <span>Best score</span>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card p-3">
+                <strong class="h3">
+                    @(timed.Any()
+                        ? $"{timed.Average(x => x.DurationSeconds!.Value):F0}s"
+                        : "—")
+                </strong>
+
+                <span>Average quiz time</span>
+            </div>
+        </div>
+    </div>
+
+    <p>
+        <strong>Average score:</strong>
+        @(valid.Any()
+            ? $"{valid.Average(x => x.Score):F1}/100"
+            : "Not recorded")
+
+        ·
+
+        <strong>Average ease of use:</strong>
+        @(ratings.Any()
+            ? $"{ratings.Average(x => x.EaseOfUseRating!.Value):F1}/5"
+            : "Not recorded")
+    </p>
+
+    <section class="card mb-4">
+        <div class="card-body">
+
+            <h2 class="h5">Score trend</h2>
+
+            @if (valid.Any())
+            {
+                <div class="d-flex align-items-end gap-2"
+                     style="height:180px;overflow-x:auto"
+                     role="img"
+                     aria-label="Scores in chronological order">
+
+                    @foreach (var item in chart)
+                    {
+                        <div class="text-center"
+                             style="min-width:45px">
+
+                            <span class="small">
+                                @item.Score
+                            </span>
+
+                            <div class="bg-primary mx-auto"
+                                 style="width:26px;height:@(Math.Max(2, item.Score * 1.3))px">
+                            </div>
+
+                            <span class="small">
+                                @item.Date
+                            </span>
+                        </div>
+                    }
+                </div>
+
+                <p class="text-secondary small mt-2">
+                    Each bar represents one submitted quiz.
+                    Exact scores are also in the table below.
+                </p>
+            }
+            else
+            {
+                <p>No quiz results yet.</p>
+            }
+        </div>
+    </section>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+        <h2 class="h4 mb-0">
+            Practice history
+        </h2>
+
+        <a asp-action="ExportCsv"
+           class="btn btn-outline-primary">
+            Export CSV
+        </a>
+    </div>
+
+    <label class="form-label" for="historySearch">
+        Filter history by lesson
+    </label>
+
+    <input id="historySearch"
+           class="form-control mb-3"
+           placeholder="Search lesson title" />
+
+    @if (!attempts.Any())
+    {
+        <p class="alert alert-info">
+            No attempts yet.
+            Start a lesson to see results here.
+        </p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-striped table-bordered align-middle"
+                   id="historyTable">
+
+                <caption>
+                    Your saved attempts, newest first
+                </caption>
+
+                <thead>
+                    <tr>
+                        <th scope="col">Lesson</th>
+                        <th scope="col">Correct</th>
+                        <th scope="col">Score</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Time</th>
+                        <th scope="col">Ease of use</th>
+                        <th scope="col">Completed (UTC)</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in attempts)
+                    {
+                        <tr>
+                            <td>@item.TaskName</td>
+
+                            <td>
+                                @item.CorrectCount /
+                                @item.TotalQuestions
+                            </td>
+
+                            <td>@item.Score/100</td>
+
+                            <td>
+                                @(item.TotalQuestions == 0
+                                    ? "Previous format"
+                                    : item.Score >= 70
+                                        ? "Passed"
+                                        : "Needs improvement")
+                            </td>
+
+                            <td>
+                                @(item.DurationSeconds.HasValue
+                                    ? $"{item.DurationSeconds}s"
+                                    : "—")
+                            </td>
+
+                            <td>
+                                @(item.EaseOfUseRating.HasValue
+                                    ? $"{item.EaseOfUseRating}/5"
+                                    : "—")
+                            </td>
+
+                            <td>
+                                <time datetime="@item.CompletedAtUtc.ToString("O")">
+                                    @item.CompletedAtUtc.ToString("yyyy-MM-dd HH:mm")
+                                </time>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <p class="text-secondary small">
+        Browser-measured time is approximate.
+        Feedback ratings are optional and self-reported.
+    </p>
+
+    <a asp-action="Index"
+       class="btn btn-primary">
+        Continue learning
+    </a>
+</main>
+
+<script>
+    const search = document.getElementById('historySearch');
+
+    search?.addEventListener('input', () => {
+        document.querySelectorAll('#historyTable tbody tr')
+            .forEach(row => {
+                row.hidden = !row.cells[0].textContent
+                    .toLowerCase()
+                    .includes(search.value.toLowerCase());
+            });
+    });
+</script>

@@ -1,0 +1,14 @@
+@model DigitalAccessibilityResearch1.Services.Ai.AnswerExplanationResult
+@{
+    ViewData["Title"] = "Explanation: " + Model.Lesson.Title;
+}
+
+@* Shown when JavaScript is unavailable; with JavaScript the explanation appears inline on the review page. *@
+<main class="container py-5 learning-page">
+    <h1 class="h2 mb-3">Question @(Model.QuestionIndex + 1): @Model.Question.Text</h1>
+    <partial name="_AiExplanation" model="Model" />
+    @if (Model.AttemptId.HasValue)
+    {
+        <p class="mt-4"><a asp-action="Attempt" asp-route-id="@Model.AttemptId" class="btn btn-outline-primary">Back to the attempt review</a></p>
+    }
+</main>

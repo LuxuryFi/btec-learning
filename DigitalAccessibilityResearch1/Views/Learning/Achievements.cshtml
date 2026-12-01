@@ -1,0 +1,87 @@
+@model DigitalAccessibilityResearch1.Models.AchievementsPageViewModel
+@{
+    ViewData["Title"] = "Achievements & Daily Streak";
+    var badges = Model.Badges;
+    var earned = badges.Count(x => x.Earned);
+    var badgePercent = badges.Count == 0 ? 0 : (int)Math.Round(100.0 * earned / badges.Count);
+    var currentDays = Model.Streak.CurrentDays;
+}
+<div class="ctl-achievements-page container">
+    <div class="ctl-page-eyebrow">✦ YOUR LEARNING JOURNEY</div>
+    <div class="ctl-achievement-headline">
+        <div>
+            <h1>Achievements <span>&amp; Daily Streak</span></h1>
+            <p>Every lesson counts. Celebrate what you've learned and build a learning habit, one day at a time.</p>
+        </div>
+        <a class="btn btn-brand ctl-large-action" asp-action="Index">Explore lessons <span aria-hidden="true">↗</span></a>
+    </div>
+
+    <div class="ctl-stats-grid">
+        <div class="ctl-stat-card"><div class="ctl-stat-icon">🏅</div><div><span>Badges earned</span><strong>@earned <small>/ @badges.Count</small></strong></div></div>
+        <div class="ctl-stat-card"><div class="ctl-stat-icon">🔥</div><div><span>Current streak</span><strong>@currentDays <small>days</small></strong></div></div>
+        <div class="ctl-stat-card"><div class="ctl-stat-icon">🏆</div><div><span>Longest streak</span><strong>@Model.Streak.LongestDays <small>days</small></strong></div></div>
+        <div class="ctl-stat-card"><div class="ctl-stat-icon">📖</div><div><span>Quiz attempts</span><strong>@Model.TotalAttempts</strong></div></div>
+    </div>
+
+    <section class="ctl-streak-feature" aria-labelledby="streakTitle">
+        <div class="ctl-streak-copy">
+            <span class="ctl-section-tag">YOUR DAILY SPARK</span>
+            <h2 id="streakTitle">Keep your <em>fire</em> alive! <span aria-hidden="true">🔥</span></h2>
+            <p>Open Learning with CTL on consecutive calendar days. Your three-day streak badge unlocks once you reach day 3.</p>
+            <div class="ctl-streak-main-value">@currentDays <span>day@(currentDays == 1 ? "" : "s") in a row</span></div>
+            <div class="ctl-streak-meter" role="progressbar" aria-label="Progress towards your first three-day streak" aria-valuemin="0" aria-valuemax="3" aria-valuenow="@Math.Min(3, currentDays)">
+                <span style="width:@(Math.Min(3,currentDays) * 100 / 3)%"></span>
+            </div>
+            @if (currentDays >= 3)
+            {
+                <p class="ctl-streak-message">🎉 Your active streak is unlocked! Keep visiting to increase your record.</p>
+            }
+            else if (Model.Streak.UnlockedThreeDayBadge)
+            {
+                <p class="ctl-streak-message">You earned the 3-day badge before. Build a new streak to beat your record!</p>
+            }
+            else
+            {
+                <p class="ctl-streak-message">Only <strong>@Model.Streak.DaysUntilUnlock</strong> more consecutive @(Model.Streak.DaysUntilUnlock == 1 ? "day" : "days") to unlock your first streak badge.</p>
+            }
+            <div class="ctl-streak-note">One visit per calendar day counts · Vietnam time (UTC+7)</div>
+        </div>
+        <div class="ctl-streak-visual" aria-label="Seven-day streak milestones">
+            <div class="ctl-streak-orbit" aria-hidden="true">🔥</div>
+            <span class="ctl-streak-visual-label">YOUR STREAK PATH</span>
+            <div class="ctl-seven-days">
+                @for (int day = 1; day <= 7; day++)
+                {
+                    <div class="ctl-day-marker @(currentDays >= day ? "complete" : "")">
+                        <span aria-hidden="true">@(currentDays >= day ? "🔥" : "✦")</span>
+                        <small>Day @day</small>
+                    </div>
+                }
+            </div>
+            <div class="ctl-streak-unlock-label">@(Model.Streak.UnlockedThreeDayBadge ? "✓ 3-day streak badge unlocked" : "🔒 Unlock your first badge at day 3")</div>
+        </div>
+    </section>
+
+    <section class="ctl-badges-section" aria-labelledby="badgesTitle">
+        <div class="ctl-section-title-row">
+            <div><span class="ctl-section-tag">YOUR COLLECTION</span><h2 id="badgesTitle">Collect your badges</h2><p>Small achievements add up to real progress.</p></div>
+            <span class="ctl-completion-pill">@badgePercent% collected</span>
+        </div>
+        <div class="ctl-badge-grid">
+            @foreach (var badge in badges)
+            {
+                <article class="ctl-badge-card ctl-theme-@badge.Theme @(badge.Earned ? "ctl-badge-earned" : "ctl-badge-locked")">
+                    <div class="ctl-badge-card-top">
+                        <div class="ctl-big-badge" aria-hidden="true">@(badge.Earned ? badge.Icon : "🔒")</div>
+                        <span class="ctl-badge-state">@(badge.Earned ? "✓ Unlocked" : "Locked")</span>
+                    </div>
+                    <h3>@badge.Title</h3>
+                    <p>@badge.Description</p>
+                    <div class="ctl-badge-progress-label"><span>Progress</span><strong>@Math.Min(badge.Value, badge.Target) / @badge.Target</strong></div>
+                    <div class="ctl-badge-progress" role="progressbar" aria-label="@badge.Title progress" aria-valuemin="0" aria-valuemax="@badge.Target" aria-valuenow="@Math.Min(badge.Value,badge.Target)"><span style="width:@(badge.Percent)%"></span></div>
+                </article>
+            }
+        </div>
+    </section>
+    <div class="ctl-motivator"><span aria-hidden="true">💡</span><div><strong>Keep learning at your own pace.</strong><p>Badges recognise your progress, not your worth. Every practice session matters.</p></div><a asp-controller="Learning" asp-action="MyLearning">View progress →</a></div>
+</div>

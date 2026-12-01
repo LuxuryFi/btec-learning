@@ -1,0 +1,151 @@
+WEBVTT
+
+NOTE
+Source: W3C WAI, Video Introduction to Web Accessibility and W3C Standards, https://www.w3.org/WAI/videos/standards-and-benefits/ (used with attribution). Vietnamese translation by the AccessLearn project team.
+
+00:00:02.200 --> 00:00:05.200
+Xin chào! Tôi là Shadi Abou-Zahra.
+
+00:00:05.400 --> 00:00:09.600
+Tôi là chuyên gia Chiến lược và Công nghệ Trợ năng tại W3C,
+
+00:00:09.800 --> 00:00:11.840
+tổ chức World Wide Web Consortium,
+
+00:00:12.040 --> 00:00:15.360
+và hôm nay tôi muốn nói với bạn về trợ năng web.
+
+00:00:15.560 --> 00:00:19.240
+Với nhiều người, web là một phần thiết yếu của cuộc sống hằng ngày.
+
+00:00:19.440 --> 00:00:21.080
+Khi làm việc.
+
+00:00:21.240 --> 00:00:22.840
+Khi ở nhà.
+
+00:00:23.000 --> 00:00:24.880
+Và khi đang di chuyển.
+
+00:00:25.080 --> 00:00:29.640
+Trợ năng web nghĩa là người khuyết tật có thể sử dụng web một cách bình đẳng.
+
+00:00:29.840 --> 00:00:35.360
+Ví dụ, một người không thể dùng tay và gõ phím bằng que ngậm miệng.
+
+00:00:35.560 --> 00:00:40.240
+Hoặc một người nghe kém, dùng phụ đề để xem video.
+
+00:00:40.400 --> 00:00:45.800
+Hoặc một người nhìn kém, dùng trình đọc màn hình để đọc to nội dung trên màn hình.
+
+00:00:46.080 --> 00:00:48.480
+Trợ năng mang lại nhiều lợi ích.
+
+00:00:48.760 --> 00:00:54.280
+Ví dụ, phụ đề có ích cho bất kỳ ai ở nơi ồn ào hoặc nơi cần yên tĩnh.
+
+00:00:54.440 --> 00:00:58.120
+Và độ tương phản màu tốt giúp dễ nhìn hơn khi màn hình bị chói.
+
+00:00:58.280 --> 00:01:03.960
+Người có suy giảm do tuổi tác, như cử động tay kém linh hoạt, cũng được hưởng lợi.
+
+00:01:04.120 --> 00:01:09.120
+Thực tế, ai cũng có trải nghiệm tốt hơn khi bố cục và thiết kế được cải thiện.
+
+00:01:09.280 --> 00:01:14.760
+Phần lớn trợ năng có thể được xây dựng sẵn trong mã nguồn của website và ứng dụng.
+
+00:01:15.000 --> 00:01:21.640
+Các công nghệ web của W3C, như HTML, hỗ trợ nhiều tính năng trợ năng.
+
+00:01:23.120 --> 00:01:27.920
+Ví dụ, tính năng cung cấp văn bản thay thế cho hình ảnh,
+
+00:01:28.480 --> 00:01:33.080
+được trình đọc màn hình đọc to và cũng được công cụ tìm kiếm sử dụng.
+
+00:01:34.640 --> 00:01:39.400
+Ngoài ra, tiêu đề, nhãn và các đoạn mã khác cũng hỗ trợ trợ năng
+
+00:01:39.880 --> 00:01:42.680
+và nâng cao chất lượng tổng thể.
+
+00:01:43.320 --> 00:01:49.840
+Các công cụ soạn thảo tốt, như wiki, hệ quản trị nội dung và trình soạn thảo mã,
+
+00:01:50.600 --> 00:01:56.760
+giúp tạo mã dễ tiếp cận, tự động hoặc với sự góp ý của người soạn.
+
+00:01:57.440 --> 00:02:04.480
+Trình duyệt web, trình phát media và ứng dụng cũng cần hỗ trợ các tính năng trợ năng.
+
+00:02:05.480 --> 00:02:09.600
+W3C cung cấp các tiêu chuẩn giúp web dễ tiếp cận,
+
+00:02:10.040 --> 00:02:13.920
+được chính phủ và doanh nghiệp công nhận trên toàn thế giới.
+
+00:02:14.480 --> 00:02:19.880
+Nổi tiếng nhất là Hướng dẫn Trợ năng Nội dung Web - WCAG.
+
+00:02:20.680 --> 00:02:24.240
+WCAG cũng là tiêu chuẩn ISO 40500,
+
+00:02:24.600 --> 00:02:29.840
+và được áp dụng trong tiêu chuẩn châu Âu EN 301 549.
+
+00:02:30.520 --> 00:02:33.360
+WCAG được xây dựng quanh bốn nguyên tắc cốt lõi:
+
+00:02:33.560 --> 00:02:39.920
+Thứ nhất, Có thể nhận biết (Perceivable) - ví dụ, để mọi người có thể nhìn thấy hoặc nghe được nội dung.
+
+00:02:40.880 --> 00:02:47.160
+Có thể vận hành (Operable) - ví dụ, để mọi người dùng được máy tính bằng bàn phím hoặc bằng giọng nói.
+
+00:02:48.000 --> 00:02:53.360
+Dễ hiểu (Understandable) - ví dụ, để mọi người nhận được ngôn ngữ rõ ràng, đơn giản.
+
+00:02:54.120 --> 00:02:58.600
+Và Mạnh mẽ (Robust) - để mọi người có thể dùng các công nghệ hỗ trợ khác nhau.
+
+00:02:59.360 --> 00:03:07.000
+Ngoài WCAG, W3C còn có Hướng dẫn Trợ năng cho Công cụ Soạn thảo - ATAG,
+
+00:03:07.440 --> 00:03:12.840
+đặt ra yêu cầu cho hệ quản trị nội dung, trình soạn thảo mã và phần mềm khác.
+
+00:03:13.240 --> 00:03:16.880
+Và Hướng dẫn Trợ năng cho Tác nhân Người dùng - UAAG,
+
+00:03:17.160 --> 00:03:20.480
+đặt ra yêu cầu cho trình duyệt web và trình phát media.
+
+00:03:21.000 --> 00:03:27.280
+Có hơn một tỷ người khuyết tật, khoảng 15-20% dân số.
+
+00:03:28.160 --> 00:03:31.880
+Công ước của Liên Hợp Quốc về Quyền của Người khuyết tật
+
+00:03:32.040 --> 00:03:37.040
+xác định quyền tiếp cận thông tin, kể cả web, là một quyền con người.
+
+00:03:38.800 --> 00:03:42.920
+Phần lớn các quốc gia trên thế giới đã phê chuẩn công ước này,
+
+00:03:43.160 --> 00:03:46.960
+và nhiều nước cũng đã ban hành chính sách bắt buộc.
+
+00:03:48.040 --> 00:03:51.000
+Tuy nhiên, bất kể luật lệ và quy định thế nào,
+
+00:03:51.160 --> 00:03:56.000
+việc áp dụng các tiêu chuẩn trợ năng là thiết yếu với người khuyết tật,
+
+00:03:56.160 --> 00:03:57.800
+và hữu ích cho tất cả mọi người.
+
+00:03:59.000 --> 00:04:05.880
+Để biết thêm về trợ năng web, hãy truy cập w3.org/WAI
